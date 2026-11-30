@@ -1172,7 +1172,57 @@
     .report-panel::-webkit-scrollbar { width: 6px; }
     .report-panel::-webkit-scrollbar-track { background: transparent; }
     .report-panel::-webkit-scrollbar-thumb { background: var(--border-color-strong); border-radius: 8px; }
-  </style>
+  .icon-btn .lbl{display:none}
+.stat-pill[data-stat]{cursor:pointer}.stat-pill[data-stat]:hover{border-color:var(--accent)}
+.age{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:40px;font-size:.7rem;font-weight:600;background:var(--danger-bg);color:var(--danger)}
+.rp-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+html[data-theme=dark] .btn-primary,html[data-theme=dark] .btn-print{background:var(--accent);color:#1a2b3c;border-color:var(--accent)}
+html[data-theme=dark] .btn-primary i,html[data-theme=dark] .btn-print i{color:#1a2b3c}
+html[data-theme=dark] .page-btn.active{background:var(--accent);color:#1a2b3c;border-color:var(--accent)}
+@media print{.rp-ctl{display:none!important}}
+@media(max-width:900px){
+.sidebar{position:fixed;inset:auto 0 0 0;width:100%;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:900;box-shadow:0 -6px 24px rgba(0,0,0,.18);overflow:visible}
+.sidebar-brand,.sidebar-footer{display:none}
+.sidebar-nav{flex-direction:row;justify-content:space-around;gap:2px}
+.nav-item{flex-direction:column;gap:4px;padding:8px 4px;font-size:.68rem;border-left:0;border-radius:12px;flex:1;text-align:center;min-height:52px;justify-content:center}
+.nav-item span{display:block!important}.nav-item i{font-size:1.15rem;width:auto}
+.nav-item.active{border-left:0;box-shadow:inset 0 -3px 0 var(--accent)}
+body{flex-direction:column}
+.main-content{padding:18px 16px calc(96px + env(safe-area-inset-bottom));overflow-x:visible}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:700px){
+input,select,textarea{font-size:16px}
+.stats-strip{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-pill{padding:12px;gap:10px;border-radius:16px;min-width:0}.stat-pill i{width:34px;height:34px}
+.stat-pill .stat-value{font-size:1.02rem;overflow-wrap:anywhere}.stat-pill:last-child{grid-column:1/-1}
+.toolbar-left{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#btnAddOrder{grid-column:1/-1;min-height:52px;font-size:1rem;justify-content:center}
+.btn,.filter-select{min-height:44px;justify-content:center}.filter-select{width:100%}
+.table-section{background:transparent;border:0;box-shadow:none;overflow:visible;padding:0}
+.table-wrapper{overflow:visible;padding:0}
+table{min-width:0;display:block}thead{display:none}
+tbody{display:grid;gap:10px}
+tbody tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"o o" "c s" "i i" "t d" "a a";gap:12px 10px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm)}
+tbody tr:hover{background:var(--bg-surface)}
+tbody tr td{display:block;padding:0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
+tbody tr td:nth-child(1){grid-area:o}tbody tr td:nth-child(2){grid-area:c}tbody tr td:nth-child(3){grid-area:i}
+tbody tr td:nth-child(4){grid-area:t}tbody tr td:nth-child(5){grid-area:d}tbody tr td:nth-child(6){grid-area:s;text-align:right}
+tbody tr td:nth-child(7){grid-area:a;border-top:1px solid var(--border-color);padding-top:12px}
+td[data-label]::before{content:attr(data-label);display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600;margin-bottom:3px}
+.row-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row-actions>:last-child:nth-child(odd){grid-column:1/-1}
+.icon-btn{width:auto;height:44px;gap:7px;font-size:.84rem;font-weight:600;border-radius:12px;padding:0 10px}.icon-btn .lbl{display:inline}
+.empty-state,.loading-state{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:20px}
+.table-footer{border:0;padding:14px 0 0;align-items:center;text-align:center}.pagination{width:100%;justify-content:center}
+.page-btn{min-width:40px;height:40px}
+.modal-overlay,.report-overlay{align-items:flex-end;padding:0}
+.modal,.report-panel{max-width:none;border-radius:24px 24px 0 0;transform:translateY(100%)}
+.modal-overlay.open .modal,.report-overlay.open .report-panel{transform:none}
+.modal-footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.modal-footer .btn{flex:1}
+.rp-ctl .filter-select{flex:1 1 100%}
+}
+@media(max-width:360px){.stats-strip{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <!-- SIDEBAR -->
@@ -1255,7 +1305,7 @@
         <i class="fas fa-coins"></i>
         <div class="stat-info">
           <span class="stat-value" id="statRevenue">KSH 0</span>
-          <span class="stat-label">Total revenue</span>
+          <span class="stat-label">Revenue (excl. cancelled)</span>
         </div>
       </div>
     </div>
@@ -1329,6 +1379,10 @@
       </div>
 
       <div class="report-body">
+        <div class="rp-ctl">
+          <select class="filter-select" id="rpPeriod" aria-label="Report period"><option value="all">All time</option><option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month">Monthly</option></select>
+          <select class="filter-select" id="rpWhich" aria-label="Which period"><option value="0">Current period</option><option value="1">Previous period</option><option value="2">2 periods ago</option><option value="3">3 periods ago</option></select>
+        </div>
         <div class="report-summary" id="reportSummary">
           <div class="report-summary-item">
             <div class="rs-value" id="reportStatTotal">0</div>
@@ -1524,7 +1578,63 @@
       // ============================================================
       // STATE
       // ============================================================
-      const PAGE_SIZE = 8;
+      /* ---- v2 helpers ---- */
+const NEXT = { pending: 'processing', processing: 'shipped', shipped: 'delivered' };
+const fmtD = t => new Date(t).toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' });
+function ageTag(o) {
+  if (o.status !== 'pending' && o.status !== 'processing') return '';
+  const d = Math.floor((Date.now() - new Date(o.date).getTime()) / 864e5);
+  return d >= 7 ? ` <span class="age" title="Open for ${d} days">${d}d</span>` : '';
+}
+function rpRange() {
+  const per = document.getElementById('rpPeriod').value, back = +document.getElementById('rpWhich').value;
+  if (per === 'all') return null;
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+  let s, e;
+  if (per === 'week') { s = new Date(y, m, d - ((n.getDay() + 6) % 7) - 7 * back); e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7); }
+  else if (per === 'fortnight') { s = new Date(y, m, d - 13 - 14 * back); e = new Date(y, m, d + 1 - 14 * back); }
+  else { s = new Date(y, m - back, 1); e = new Date(y, m - back + 1, 1); }
+  return [s.getTime(), e.getTime()];
+}
+function inPeriod(o) {
+  const r = rpRange(); if (!r) return true;
+  const t = new Date(o.date).getTime(); return t >= r[0] && t < r[1];
+}
+document.getElementById('rpPeriod').onchange = document.getElementById('rpWhich').onchange = () => openReport();
+function printSlip(o) {
+  let p = '80'; try { p = localStorage.getItem('mrc.paper') || '80'; } catch (_) {}
+  p = ['58', '80', 'a4'].includes(p) ? p : '80';
+  const t = p !== 'a4', fs = p === '58' ? '11pt' : p === '80' ? '12pt' : '11pt';
+  const lines = String(o.items || '').split(/,|;|\n/).map(s => s.trim()).filter(Boolean);
+  const css = `@page{size:${t ? p + 'mm auto' : 'A4'};margin:${t ? '0' : '14mm'}}*{box-sizing:border-box;margin:0;padding:0}body{font:600 ${fs}/1.4 Arial,sans-serif;color:#000;background:#fff;padding:${t ? '3mm 4mm 12mm' : '0'};${t ? '' : 'max-width:120mm;margin:0 auto'}}h1{text-align:center;font-size:1.6em;letter-spacing:.04em}h2{text-align:center;font-size:1.1em;margin:1mm 0}.c{text-align:center;font-weight:500}hr{border:0;border-top:.4mm dashed #000;margin:2.5mm 0}.row{display:flex;justify-content:space-between;gap:3mm}.it{padding:1mm 0;border-bottom:.2mm dotted #000}.tot{font-size:1.25em;font-weight:800}.sig{display:flex;gap:6mm;margin-top:10mm}.sig span{flex:1;border-top:.3mm solid #000;padding-top:1mm;text-align:center;font-size:.8em}.thx{text-align:center;font-weight:800;font-size:1.3em;margin-top:4mm}`;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Order #${escapeHtml(o.id)}</title><style>${css}</style></head><body><h1>Maricopa</h1><div class="c">Concrete &amp; Building Supplies</div><hr><h2>ORDER / DELIVERY NOTE</h2><div>Order: #${escapeHtml(o.id)}</div><div>Date: ${escapeHtml(formatDate(o.date))}</div><div>Customer: ${escapeHtml(o.customer)}</div>${o.reference ? `<div>Ref: ${escapeHtml(o.reference)}</div>` : ''}<div>Status: ${statusLabel(o.status)}</div><hr>${lines.map(l => `<div class="it">${escapeHtml(l)}</div>`).join('') || '<div class="it">—</div>'}<hr><div class="row tot"><span>TOTAL</span><span>${formatKSH(o.total)}</span></div>${o.notes ? `<div style="margin-top:2mm;font-weight:500">Note: ${escapeHtml(o.notes)}</div>` : ''}<div class="sig"><span>Delivered by</span><span>Received by</span></div><div class="thx">Karibu tena</div></body></html>`;
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:600px;border:0';
+  f.onload = () => setTimeout(() => {
+    try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) { showToast('Printing was blocked. Allow pop-ups and try again.', 'error', 5000); }
+    setTimeout(() => f.remove(), 120000);
+  }, 400);
+  f.srcdoc = html; document.body.appendChild(f);
+}
+document.getElementById('ordersBody').addEventListener('click', async e => {
+  const n = e.target.closest('[data-next]'), pr = e.target.closest('[data-print]');
+  if (pr) { const o = orders.find(x => x.id === pr.dataset.print); if (o) printSlip(o); return; }
+  if (!n) return;
+  const o = orders.find(x => x.id === n.dataset.next); if (!o || !NEXT[o.status]) return;
+  const ns = NEXT[o.status]; n.disabled = true;
+  try {
+    const p = { customer: o.customer, status: ns, date: o.date, items: o.items, total: Number(o.total), reference: o.reference || '', notes: o.notes || '' };
+    const u = await DataService.updateOrder(o.id, p);
+    const i = orders.findIndex(x => x.id === o.id); if (i !== -1) orders[i] = { ...orders[i], ...u, ...p };
+    setServerReachable(true); renderTable(); showToast('Order #' + o.id + ' marked ' + statusLabel(ns) + '.');
+  } catch (err) { handleServiceError(err, 'Updating order'); n.disabled = false; }
+});
+[['statPending', 'pending'], ['statProcessing', 'processing'], ['statDelivered', 'delivered']].forEach(([id, st]) => {
+  const pill = document.getElementById(id).closest('.stat-pill'); pill.dataset.stat = st; pill.setAttribute('role', 'button'); pill.tabIndex = 0;
+  const go = () => { filters.status = filters.status === st ? '' : st; filterStatus.value = filters.status; currentPage = 1; renderTable(); };
+  pill.addEventListener('click', go); pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+const PAGE_SIZE = 8;
       let orders = [];
       let editingId = null;
       let currentPage = 1;
@@ -1696,7 +1806,7 @@
           if (s === 'pending') pending++;
           else if (s === 'processing') processing++;
           else if (s === 'delivered') delivered++;
-          revenue += Number(o.total) || 0;
+          if (s !== 'cancelled') revenue += Number(o.total) || 0;
         });
         statTotal.textContent = formatNumber(total);
         statPending.textContent = formatNumber(pending);
@@ -1746,15 +1856,17 @@
                   </div>
                 </div>
               </td>
-              <td>${escapeHtml(order.customer || '—')}</td>
-              <td>${escapeHtml(order.items || '—')}</td>
-              <td class="total-cell">${formatKSH(order.total)}</td>
-              <td class="no-wrap">${formatDate(order.date)}</td>
-              <td><span class="${statusClass(status)}">${statusLabel(status)}</span></td>
+              <td data-label="Customer">${escapeHtml(order.customer || '—')}</td>
+              <td data-label="Items">${escapeHtml(order.items || '—')}</td>
+              <td class="total-cell" data-label="Total">${formatKSH(order.total)}</td>
+              <td class="no-wrap" data-label="Date">${formatDate(order.date)}</td>
+              <td data-label="Status"><span class="${statusClass(status)}">${statusLabel(status)}</span>${ageTag(order)}</td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn edit" data-edit="${order.id}" title="Edit order" aria-label="Edit order"><i class="fas fa-pen"></i></button>
-                  <button class="icon-btn delete" data-delete="${order.id}" title="Delete order" aria-label="Delete order"><i class="fas fa-trash"></i></button>
+                  ${NEXT[status] ? `<button class="icon-btn" data-next="${order.id}" title="Mark as ${statusLabel(NEXT[status])}" aria-label="Advance status"><i class="fas fa-arrow-right"></i><span class="lbl">${statusLabel(NEXT[status])}</span></button>` : ''}
+                  <button class="icon-btn" data-print="${order.id}" title="Print order slip" aria-label="Print order slip"><i class="fas fa-print"></i><span class="lbl">Print</span></button>
+                  <button class="icon-btn edit" data-edit="${order.id}" title="Edit order" aria-label="Edit order"><i class="fas fa-pen"></i><span class="lbl">Edit</span></button>
+                  <button class="icon-btn delete" data-delete="${order.id}" title="Delete order" aria-label="Delete order"><i class="fas fa-trash"></i><span class="lbl">Delete</span></button>
                 </div>
               </td>`;
             tbody.appendChild(tr);
@@ -1965,8 +2077,13 @@
           year: 'numeric', month: 'short', day: 'numeric'
         }) + ' · ' + now.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
 
-        const items = getSortedOrders(getFilteredOrders());
+        const items = getSortedOrders(getFilteredOrders()).filter(inPeriod);
         reportItemCount.textContent = items.length + ' order' + (items.length !== 1 ? 's' : '');
+        {
+          const r = rpRange(), pn = { week: 'Weekly', fortnight: 'Fortnightly', month: 'Monthly' }[document.getElementById('rpPeriod').value];
+          document.getElementById('reportTitle').innerHTML = '<i class="fas fa-chart-pie"></i> ' + (pn ? pn + ' orders report' : 'Orders report');
+          if (r) reportDate.textContent = fmtD(r[0]) + ' – ' + fmtD(r[1] - 1);
+        }
 
         let pending = 0, processing = 0, delivered = 0, totalRevenue = 0;
         items.forEach(o => {
@@ -1974,7 +2091,7 @@
           if (s === 'pending') pending++;
           else if (s === 'processing') processing++;
           else if (s === 'delivered') delivered++;
-          totalRevenue += Number(o.total) || 0;
+          if (s !== 'cancelled') totalRevenue += Number(o.total) || 0;
         });
 
         reportStatTotal.textContent = formatNumber(items.length);
@@ -2000,7 +2117,7 @@
         const totalRow = document.createElement('tr');
         totalRow.className = 'r-total-row';
         totalRow.innerHTML = `
-          <td colspan="5">Total revenue</td>
+          <td colspan="5">Total revenue (excl. cancelled)</td>
           <td>${formatKSH(totalRevenue)}</td>`;
         reportTableBody.appendChild(totalRow);
 
@@ -2068,7 +2185,7 @@
       });
 
       document.getElementById('userProfile').addEventListener('click', function() {
-        showToast('Signed in as Alex Rivera (Admin)', 'success');
+        showToast('Signed in as Boss', 'success');
       });
 
       // ============================================================
