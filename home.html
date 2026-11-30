@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>Maricopa · Dashboard</title>
   <!-- Font Awesome Icons (v6 free) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -14,7 +14,7 @@
         var html = document.documentElement;
 
         // Resolve theme mode
-        var mode = localStorage.getItem('maricopa_theme_mode') || 'light';
+        var mode = localStorage.getItem('mrc.themeMode') || localStorage.getItem('maricopa_theme_mode') || 'light';
         if (mode === 'system') {
           mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
             ? 'dark' : 'light';
@@ -22,11 +22,11 @@
         html.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
 
         // Accent
-        var accent = localStorage.getItem('maricopa_theme_accent') || 'amber';
+        var accent = localStorage.getItem('mrc.accent') || localStorage.getItem('maricopa_theme_accent') || 'amber';
         html.setAttribute('data-accent', accent);
 
         // Density
-        var density = localStorage.getItem('maricopa_theme_density') || 'comfortable';
+        var density = localStorage.getItem('mrc.density') || localStorage.getItem('maricopa_theme_density') || 'comfortable';
         html.setAttribute('data-density', density === 'compact' ? 'compact' : 'comfortable');
 
         // Sidebar image
@@ -786,7 +786,56 @@
     }
 
     .no-wrap { white-space: nowrap; }
-  </style>
+  .alerts{display:none;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:24px;padding:18px 22px;margin-bottom:24px;box-shadow:var(--shadow-md)}
+.alerts.show{display:block}
+.alerts h2{font-size:1.05rem;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.alerts h2 i{color:var(--warning)}
+.al-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border-color)}
+.al-name{font-weight:500;overflow-wrap:anywhere}.al-sub{font-size:.75rem;color:var(--text-muted);margin-top:2px}
+.al-more{margin-top:12px;display:inline-flex}
+html[data-theme=dark] .page-btn.active{background:var(--accent);color:#1a2b3c;border-color:var(--accent)}
+@media(max-width:900px){
+.sidebar{position:fixed;inset:auto 0 0 0;width:100%;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:900;box-shadow:0 -6px 24px rgba(0,0,0,.18);overflow:visible}
+.sidebar-brand,.sidebar-footer{display:none}
+.sidebar-nav{flex-direction:row;justify-content:space-around;gap:2px}
+.nav-item{flex-direction:column;gap:4px;padding:8px 4px;font-size:.68rem;border-left:0;border-radius:12px;flex:1;text-align:center;min-height:52px;justify-content:center}
+.nav-item span{display:block!important}.nav-item i{font-size:1.15rem;width:auto}
+.nav-item.active{border-left:0;box-shadow:inset 0 -3px 0 var(--accent)}
+body{flex-direction:column}
+.main-content{padding:18px 16px calc(96px + env(safe-area-inset-bottom));overflow-x:visible}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:700px){
+.main-content{padding-top:calc(16px + env(safe-area-inset-top))}
+input,select,textarea{font-size:16px}
+.top-header{gap:12px;margin-bottom:16px}.page-title h1{font-size:1.5rem}.page-title p{font-size:.8rem}
+.header-actions{width:100%;gap:10px}.search-box{flex:1;min-width:0;padding:8px 14px}
+.kpi-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.kpi-card{padding:14px;border-radius:18px;min-width:0}
+.kpi-header{margin-bottom:10px}.kpi-header i{width:36px;height:36px;font-size:1.2rem;padding:6px;border-radius:12px}
+.kpi-header .trend{font-size:.68rem;padding:3px 8px}
+.kpi-card h3{font-size:1.25rem;overflow-wrap:anywhere}.kpi-card p{font-size:.78rem}
+.kpi-card:last-child{grid-column:1/-1}
+.alerts{padding:16px;border-radius:20px;margin-bottom:18px}
+.table-section{background:transparent;border:0;box-shadow:none;overflow:visible;padding:0}
+.table-header{padding:0 0 12px;gap:10px;align-items:stretch}
+.table-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.table-actions .btn-outline{justify-content:center;min-height:44px}.table-actions a.btn-outline{grid-column:1/-1}
+.table-wrapper{overflow:visible;padding:0}
+table{min-width:0;display:block}thead{display:none}
+tbody{display:grid;gap:10px}
+tbody tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"p p" "q s" "r k";gap:12px 10px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm)}
+tbody tr:hover{background:var(--bg-surface)}
+tbody tr td{display:block;padding:0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
+tbody tr td:nth-child(1){grid-area:p}tbody tr td:nth-child(2){grid-area:k}tbody tr td:nth-child(3){display:none}
+tbody tr td:nth-child(4){grid-area:q}tbody tr td:nth-child(5){grid-area:s;text-align:right}tbody tr td:nth-child(6){grid-area:r}
+td[data-label]::before{content:attr(data-label);display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600;margin-bottom:3px}
+.loading-state,.empty-state{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:20px}
+.table-footer{border:0;padding:14px 0 0;align-items:center;text-align:center}.pagination{width:100%;justify-content:center}
+.page-btn{width:40px;height:40px}
+}
+@media(max-width:360px){.kpi-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <!-- SIDEBAR -->
@@ -797,7 +846,7 @@
     </a>
 
     <nav class="sidebar-nav">
-      <a href="dashboard.html" class="nav-item active">
+      <a href="home.html" class="nav-item active">
         <i class="fas fa-chart-pie"></i>
         <span>Dashboard</span>
       </a>
@@ -836,7 +885,7 @@
     <header class="top-header">
       <div class="page-title">
         <h1>Dashboard</h1>
-        <p><i class="fas fa-hard-hat"></i> Maricopa · Live stock overview</p>
+        <p><i class="fas fa-hard-hat"></i> Maricopa · Live stock overview<span id="updatedAt"></span></p>
       </div>
 
       <div class="header-actions">
@@ -884,7 +933,7 @@
           <span class="trend neutral" id="trendLow"><i class="fas fa-minus" style="font-size: 0.7rem;"></i> 0%</span>
         </div>
         <h3 id="kpiLow">0</h3>
-        <p>Low stock materials</p>
+        <p>Low / out of stock</p>
       </div>
 
       <div class="kpi-card loading" data-action="Stock value" data-kpi="value">
@@ -897,10 +946,17 @@
       </div>
     </div>
 
+    <section class="alerts" id="alerts">
+      <h2><i class="fas fa-triangle-exclamation"></i> Needs restocking <span id="alCount"></span></h2>
+      <div id="alList"></div>
+      <a href="inventory.html" class="btn-outline al-more"><i class="fas fa-boxes"></i> Open inventory</a>
+    </section>
+
     <div class="table-section">
       <div class="table-header">
         <h2>Concrete inventory snapshot</h2>
         <div class="table-actions">
+          <button class="btn-outline" id="btnRefresh"><i class="fas fa-rotate"></i> Refresh</button>
           <button class="btn-outline" id="btnExport">
             <i class="fas fa-download"></i> Export
           </button>
@@ -980,7 +1036,7 @@
       function applyThemeFromStorage() {
         try {
           // Mode
-          let mode = localStorage.getItem(THEME_STORAGE.MODE) || 'light';
+          let mode = localStorage.getItem('mrc.themeMode') || localStorage.getItem(THEME_STORAGE.MODE) || 'light';
           if (mode === 'system') {
             mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark' : 'light';
@@ -988,10 +1044,10 @@
           html.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
 
           // Accent
-          html.setAttribute('data-accent', localStorage.getItem(THEME_STORAGE.ACCENT) || 'amber');
+          html.setAttribute('data-accent', localStorage.getItem('mrc.accent') || localStorage.getItem(THEME_STORAGE.ACCENT) || 'amber');
 
           // Density
-          const d = localStorage.getItem(THEME_STORAGE.DENSITY) || 'comfortable';
+          const d = localStorage.getItem('mrc.density') || localStorage.getItem(THEME_STORAGE.DENSITY) || 'comfortable';
           html.setAttribute('data-density', d === 'compact' ? 'compact' : 'comfortable');
 
           // Sidebar image
@@ -1003,7 +1059,7 @@
       // Re-apply when settings.html writes to localStorage
       window.addEventListener('storage', function (e) {
         if (!e.key) return;
-        if (Object.values(THEME_STORAGE).includes(e.key)) {
+        if (Object.values(THEME_STORAGE).includes(e.key) || ['mrc.themeMode', 'mrc.accent', 'mrc.density'].includes(e.key)) {
           applyThemeFromStorage();
         }
       });
@@ -1204,7 +1260,7 @@
           const price = Number(item.price) || 0;
           units += qty;
           value += qty * price;
-          if (getStatus(item) === 'low') low++;
+          if (getStatus(item) !== 'in') low++;
         });
 
         return { total, units, low, value };
@@ -1238,6 +1294,24 @@
           (isUp ? '+' : '') + pct.toFixed(1) + '%';
       }
 
+      let lastUpdated = null;
+      function renderAlerts() {
+        const need = inventory.filter(i => getStatus(i) !== 'in').sort((a, b) => (Number(a.quantity) || 0) - (Number(b.quantity) || 0));
+        const box = document.getElementById('alerts');
+        box.classList.toggle('show', need.length > 0);
+        if (!need.length) return;
+        document.getElementById('alCount').textContent = '(' + need.length + ')';
+        document.getElementById('alList').innerHTML = need.slice(0, 5).map(i => {
+          const s = getStatus(i);
+          return `<div class="al-row"><div><div class="al-name">${escapeHtml(i.name)}</div><div class="al-sub">${formatNumber(i.quantity)} ${escapeHtml(i.unit || 'units')} left${i.supplier ? ' · ' + escapeHtml(i.supplier) : ''}</div></div><span class="${statusClass(s)}">${statusLabel(s)}</span></div>`;
+        }).join('') + (need.length > 5 ? `<div class="al-sub" style="padding-top:10px">+${need.length - 5} more</div>` : '');
+      }
+      document.getElementById('btnRefresh').addEventListener('click', async function () {
+        const b = this, ic = b.querySelector('i');
+        b.disabled = true; ic.classList.add('fa-spin');
+        try { await loadInventory(false); showToast('Dashboard updated.'); }
+        finally { b.disabled = false; ic.classList.remove('fa-spin'); }
+      });
       function updateKPIs() {
         const kpis = computeKPIs();
         const prev = readSnapshot();
@@ -1255,6 +1329,9 @@
         writeSnapshot(kpis);
 
         document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('loading'));
+        renderAlerts();
+        const ua = document.getElementById('updatedAt');
+        if (ua) ua.textContent = lastUpdated ? ' · Updated ' + lastUpdated.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' }) : '';
       }
 
       // ============================================================
@@ -1317,11 +1394,11 @@
                   </div>
                 </div>
               </td>
-              <td><span class="no-wrap">${escapeHtml(item.sku)}</span></td>
+              <td data-label="SKU"><span class="no-wrap">${escapeHtml(item.sku)}</span></td>
               <td>${escapeHtml(item.category)}</td>
-              <td class="qty-cell">${formatNumber(item.quantity)}<span class="unit">${escapeHtml(item.unit || '')}</span></td>
+              <td class="qty-cell" data-label="In stock">${formatNumber(item.quantity)}<span class="unit">${escapeHtml(item.unit || '')}</span></td>
               <td><span class="${statusClass(status)}">${statusLabel(status)}</span></td>
-              <td class="price-cell">${formatKSH(item.price)}</td>
+              <td class="price-cell" data-label="Price / unit">${formatKSH(item.price)}</td>
             `;
             tbody.appendChild(tr);
           });
@@ -1382,6 +1459,7 @@
         try {
           const data = await fetchInventory();
           inventory = Array.isArray(data) ? data : [];
+          lastUpdated = new Date();
           setServerReachable(true);
         } catch (err) {
           if (err.isNetwork) {
@@ -1470,12 +1548,12 @@
         const detail = target.getAttribute('data-detail') || '';
 
         if (target.classList.contains('kpi-card')) {
-          showToast(action + (detail ? ' — ' + detail : ''), 'success');
+          location.href = 'inventory.html';
           return;
         }
 
         if (target.tagName === 'TR' && target.closest('tbody')) {
-          showToast(action + ' — ' + detail, 'success');
+          location.href = 'inventory.html';
           return;
         }
       });
