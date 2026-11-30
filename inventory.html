@@ -254,6 +254,45 @@ tbody tr.skeleton td{display:none}
 .confirm{padding:24px 20px calc(20px + env(safe-area-inset-bottom))}.confirm .row .btn{flex:1;min-height:48px}
 .toast{left:14px;right:14px;max-width:none}}
 @media(max-width:360px){.stats{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr 1fr}.icon-btn .lbl{display:none}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:40px;border:1px solid var(--line-2);background:var(--surface);color:var(--text-2);font-weight:600;font-size:.9rem;cursor:pointer;transition:all .15s;touch-action:manipulation}
+.tab:hover{border-color:var(--accent);color:var(--text)}
+.tab b{background:var(--line);border-radius:20px;padding:1px 9px;font-size:.75rem}
+.tab.on{background:var(--sidebar);color:#fff;border-color:var(--sidebar)}
+html[data-theme=dark] .tab.on{background:var(--accent);color:#1a2b3c;border-color:var(--accent)}
+.tab.on b{background:rgba(255,255,255,.2);color:inherit}
+.lowbar{display:none;align-items:center;gap:12px;background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);color:var(--warn);padding:12px 18px;border-radius:16px;margin-bottom:16px;font-size:.88rem;font-weight:500}
+.lowbar.show{display:flex}.lowbar span{flex:1;min-width:0}.lowbar .btn{padding:7px 16px;font-size:.8rem;background:var(--warn);color:#fff}
+.sh{font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2);margin:2px 2px 10px}
+.rt+.sh{margin-top:20px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:22px}
+.cat{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);transition:border-color .15s,transform .15s;min-width:0}
+.cat:hover{border-color:var(--accent);transform:translateY(-1px)}.cat.on{border-color:var(--accent);background:var(--accent-bg)}
+.cat>i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-bg);color:var(--accent-strong);flex-shrink:0}
+.cat.on>i{background:var(--surface)}
+.cat span{display:block;font-size:.74rem;color:var(--text-2);font-weight:500}.cat b{font-size:1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+@media(max-width:700px){.tab{flex:1;justify-content:center;padding:11px 8px}#btnAdd,#btnAddFin{grid-column:1/-1;min-height:52px;font-size:1rem}.rctl .select{flex:1 1 100%}.lowbar{flex-wrap:wrap}.cats{grid-template-columns:1fr 1fr}}
+.pinfo{cursor:pointer}.pinfo:hover .pname{color:var(--accent-strong)}
+#xModal .panel{max-width:720px}
+#xModal .rl select{margin-bottom:0}
+.rl-top b{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){#btnRestock{grid-column:1/-1}#xModal .p-foot .btn{flex:1 1 45%}#xModal .rt{margin:0 -4px}}
+.tab{white-space:nowrap}
+.sum b{overflow-wrap:anywhere}
+.lowbar i{flex-shrink:0}
+html[data-theme=dark] .lowbar .btn{color:#1a2b3c}
+html[data-theme=dark] .cat.on>i{background:var(--surface-2)}
+@media(max-width:700px){
+input,select,textarea{font-size:16px}
+#reportModal .sum div:last-child{grid-column:auto}
+.sum b{font-size:1.05rem}.sum span{font-size:.68rem}
+.cats{gap:8px}.cat{padding:10px 11px;gap:10px}.cat>i{width:32px;height:32px}.cat b{font-size:.92rem}
+.tab{font-size:.84rem;padding:11px 6px;gap:6px}
+.p-head h2{font-size:1.05rem}
+.lowbar .btn{width:100%}
+}
+@media(max-width:360px){.tab i{display:none}.cats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -293,7 +332,9 @@ tbody tr.skeleton td{display:none}
     <button class="btn" id="btnRetry"><i class="fas fa-rotate"></i> Retry</button>
   </div>
 
-  <section class="stats" aria-label="Stock summary">
+  <nav class="tabs" aria-label="Stock type"><button class="tab" data-tab="raw"><i class="fas fa-mountain"></i> Raw materials <b>0</b></button><button class="tab" data-tab="fin"><i class="fas fa-cube"></i> Finished products <b>0</b></button></nav>
+<div class="lowbar" id="lowBar" role="alert"><i class="fas fa-triangle-exclamation"></i><span id="lowMsg"></span><button class="btn" id="lowBtn">Review &amp; order</button></div>
+<section class="stats" aria-label="Stock summary">
     <div class="stat"><i class="fas fa-cubes"></i><div><b id="statTotal">0</b><span>Total items</span></div></div>
     <div class="stat"><i class="fas fa-warehouse"></i><div><b id="statUnits">0</b><span>Total units</span></div></div>
     <button class="stat" data-stat="in"><i class="fas fa-circle-check"></i><div><b id="statIn">0</b><span>In stock</span></div></button>
@@ -302,13 +343,18 @@ tbody tr.skeleton td{display:none}
     <div class="stat"><i class="fas fa-coins"></i><div><b id="statValue">KSH 0</b><span>Stock value</span></div></div>
   </section>
 
-  <div class="toolbar">
+  <div class="sh" id="catsTitle">Value by category</div><div class="cats" id="cats"></div>
+<div class="toolbar">
     <div>
-      <button class="btn btn-primary" id="btnAdd"><i class="fas fa-plus"></i> Add stock item</button>
+      <button class="btn btn-primary" id="btnAdd"><i class="fas fa-plus"></i> Add raw material</button>
+      <button class="btn btn-primary" id="btnAddFin"><i class="fas fa-cube"></i> Add finished product</button>
       <button class="btn btn-scan" id="btnScanReceipt" title="Scan a full receipt: auto-fills name, qty, unit price and customer"><i class="fas fa-receipt"></i> Scan receipt</button>
       <button class="btn btn-outline" id="btnScan" data-scan="lookup" title="Scan a single barcode / SKU"><i class="fas fa-qrcode"></i> Scan item</button>
       <button class="btn btn-outline" id="btnReport"><i class="fas fa-chart-pie"></i> View report</button>
       <button class="btn btn-outline" id="btnLastRc" title="Reprint the last stock issue receipt"><i class="fas fa-clock-rotate-left"></i> Last receipt</button>
+      <button class="btn btn-outline" id="btnCount"><i class="fas fa-clipboard-check"></i> Stock-take</button>
+      <button class="btn btn-outline" id="btnProduce"><i class="fas fa-industry"></i> Produce</button>
+      <button class="btn btn-outline" id="btnRestock"><i class="fas fa-cart-shopping"></i> Restock &amp; order</button>
       <button class="btn btn-danger" id="btnClear"><i class="fas fa-trash-can"></i> Clear all</button>
     </div>
     <div>
@@ -376,7 +422,7 @@ tbody tr.skeleton td{display:none}
             <select id="fCategory"><option value="" disabled selected>Select category</option>
               <option>Ready-mix</option><option>Precast</option><option>Cement</option><option>Chemicals</option><option>Aggregates</option><option>Steel</option><option>Other</option></select></div>
           <div class="fg"><label for="fQty">Quantity<em>*</em></label><input type="number" id="fQty" min="0" step="any" inputmode="decimal" placeholder="e.g. 147"><span class="hint">Current amount in stock</span></div>
-          <div class="fg"><label for="fUnit">Unit</label><input id="fUnit" list="unitList" placeholder="e.g. m³, bags, tons"><datalist id="unitList"><option>m³</option><option>bags</option><option>tons</option><option>pallets</option><option>pcs</option><option>litres</option><option>kg</option></datalist><span class="hint">Measurement unit</span></div>
+          <div class="fg"><label for="fUnit">Unit</label><input id="fUnit" list="unitList" placeholder="e.g. m³, bags, tons"><datalist id="unitList"><option>m³</option><option>m²</option><option>m</option><option>mm</option><option>cm</option><option>km</option><option>kg</option><option>g</option><option>tons</option><option>tonnes</option><option>litres</option><option>ml</option><option>bags</option><option>pcs</option><option>pallets</option><option>rolls</option><option>sheets</option><option>bundles</option><option>lengths</option><option>loads</option><option>trips</option><option>buckets</option><option>drums</option><option>cartons</option><option>boxes</option><option>sets</option><option>pairs</option></datalist><span class="hint">Measurement unit</span></div>
           <div class="fg"><label for="fPrice">Unit price (KSH)<em>*</em></label><input type="number" id="fPrice" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 8999.00"></div>
           <div class="fg"><label for="fThreshold">Low-stock threshold</label><input type="number" id="fThreshold" min="0" step="1" inputmode="numeric" value="10"><span class="hint">Alert when quantity falls to this or below</span></div>
           <div class="fg full"><label for="fSupplier">Supplier</label>
@@ -405,8 +451,8 @@ tbody tr.skeleton td{display:none}
         <div class="fg full"><label>Selected item</label><div class="info-box" id="moveItem" style="font-weight:700">—</div></div>
         <div class="fg full"><label>Movement</label>
           <div class="seg">
-            <label><input type="radio" name="mtype" value="in" checked> <i class="fas fa-arrow-down"></i> Receive stock</label>
-            <label><input type="radio" name="mtype" value="out"> <i class="fas fa-arrow-up"></i> Issue stock</label>
+            <label><input type="radio" name="mtype" value="in" checked> <i class="fas fa-arrow-down"></i> <span id="mInLbl">Receive stock</span></label>
+            <label><input type="radio" name="mtype" value="out"> <i class="fas fa-arrow-up"></i> <span id="mOutLbl">Issue stock</span></label>
           </div></div>
         <div class="fg full"><label for="moveQty">Quantity</label><input type="number" id="moveQty" min="0" step="any" inputmode="decimal" placeholder="Enter quantity"></div>
         <div class="fg full"><label for="moveNote">Reason / reference (optional)</label><input id="moveNote" placeholder="e.g. Supplier delivery, project dispatch"></div>
@@ -434,16 +480,24 @@ tbody tr.skeleton td{display:none}
       <button class="chip-btn plain report-x" id="reportClose" aria-label="Close report"><i class="fas fa-xmark"></i></button>
     </div>
     <div class="p-body">
-      <div class="sum">
-        <div><b id="rTotal">0</b><span>Total items</span></div><div><b id="rUnits">0</b><span>Total units</span></div>
-        <div><b id="rLow">0</b><span>Low stock</span></div><div><b id="rOut">0</b><span>Out of stock</span></div>
-        <div><b id="rValue">KSH 0</b><span>Stock value</span></div>
+      <div class="rctl">
+        <select class="select" id="rPeriod" aria-label="Report period"><option value="week">Weekly report</option><option value="fortnight">Fortnightly report</option><option value="month" selected>Monthly report</option></select>
+        <select class="select" id="rWhich" aria-label="Which period"><option value="0">Current period</option><option value="1">Previous period</option><option value="2">2 periods ago</option><option value="3">3 periods ago</option></select>
+        <select class="select" id="rScope" aria-label="Stock type"><option value="raw">Raw materials</option><option value="fin">Finished products</option><option value="all">All stock</option></select>
       </div>
-      <div class="rt"><table><thead><tr><th>Item</th><th>SKU</th><th>Category</th><th>Qty</th><th>Unit price</th><th>Line total</th><th>Status</th></tr></thead><tbody id="rBody"></tbody></table></div>
+      <div class="sum">
+        <div><b id="rTotal">0</b><span>Items</span></div><div><b id="rValue">KSH 0</b><span>Stock value</span></div>
+        <div><b id="rRecv">KSH 0</b><span>Received</span></div><div><b id="rIssd">KSH 0</b><span>Issued / sold</span></div>
+        <div><b id="rLow">0</b><span>Low stock</span></div><div><b id="rOutN">0</b><span>Out of stock</span></div>
+      </div>
+      <div class="sh">Totals by category</div>
+      <div class="rt"><table><thead><tr><th>Category</th><th>Items</th><th>Qty in stock</th><th>Stock value</th><th>Received (KSH)</th><th>Issued (KSH)</th></tr></thead><tbody id="rCatBody"></tbody></table></div>
+      <div class="sh">Item breakdown</div>
+      <div class="rt"><table><thead><tr><th>Item</th><th>Category</th><th>Opening</th><th>Received</th><th>Issued</th><th>Closing</th><th>Value</th><th>Status</th></tr></thead><tbody id="rBody"></tbody></table></div>
     </div>
     <div class="p-foot">
       <select class="select paper-sel" aria-label="Printer paper size"><option value="58">58 mm POS paper</option><option value="80">80 mm POS paper</option><option value="a4">A4 / Letter</option></select>
-      <span class="hint">Respects active filters.</span>
+      <span class="hint">Movements are tracked from the day of this update.</span>
       <button class="btn btn-outline" id="reportDone"><i class="fas fa-check"></i> Done</button>
       <button class="btn btn-primary" id="btnPrint"><i class="fas fa-print"></i> Print report</button>
     </div>
@@ -507,6 +561,7 @@ tbody tr.skeleton td{display:none}
   </div>
 </div>
 
+<div class="overlay z-top" id="xModal"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="xTitle"><div class="p-head"><h2 id="xTitle"></h2><button class="chip-btn plain" id="xClose" aria-label="Close"><i class="fas fa-xmark"></i></button></div><div class="p-body" id="xBody"></div><div class="p-foot" id="xFoot"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><i class="fas fa-check-circle" id="toastIcon"></i><span id="toastMsg"></span></div>
 
 <script>
@@ -528,6 +583,17 @@ const CATEGORIES=['Ready-mix','Precast','Cement','Chemicals','Aggregates','Steel
 const BIZ={name:'Maricopa',tag:'Concrete & Building Supplies'};
 const SITE_URL='https://maricopa-r0wh.onrender.com/dash.html';
 const PAPER_KEY='mrc.paper';
+const KIND_KEY='mrc.kinds',MOVE_KEY='mrc.moves';
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let tab=jget('mrc.tab','raw')==='fin'?'fin':'raw';
+/* raw = received from quarries; fin = finished products issued to customers */
+const kindOf=i=>i.kind==='fin'||i.kind==='raw'?i.kind:(jget(KIND_KEY,{})[i.id]||'raw');
+function setKind(id,k){const m=jget(KIND_KEY,{});m[id]=k;jset(KIND_KEY,m)}
+function logMove(it,type,qty,x){x=x||{};const m=jget(MOVE_KEY,[]);
+  m.push({t:Date.now(),id:it.id,type,qty:num(qty),price:num(x.price!=null?x.price:it.price),customer:x.customer||'',ref:x.ref||'',reason:x.reason||'',adj:!!x.adj,who:'Boss'});jset(MOVE_KEY,m.slice(-4000))}
+const noKind=({kind,...r})=>r;
+const tryKind=async(fn,i)=>{try{return await fn(i)}catch(e){if(e.status===400&&'kind' in i)return fn(noKind(i));throw e}};
 
 async function req(url,opt={}){
   let res;
@@ -541,8 +607,8 @@ async function req(url,opt={}){
 const json=(method,body)=>({method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 const Data={
   list:()=>req(API.url()),
-  create:i=>req(API.url(),json('POST',i)),
-  update:(id,i)=>req(API.url(id),json('PUT',i)),
+  create:i=>tryKind(x=>req(API.url(),json('POST',x)),i),
+  update:(id,i)=>tryKind(x=>req(API.url(id),json('PUT',x)),i),
   remove:id=>req(API.url(id),{method:'DELETE'}),
   clear:()=>req(API.url(),{method:'DELETE'}),
   bulk:b=>req(API.url()+'/bulk-movement',json('POST',b))
@@ -585,7 +651,7 @@ function setOnline(ok,msg){
   $('banner').classList.toggle('show',!ok);
   if(!ok)$('bannerMsg').textContent=msg||'Cannot reach the server. Check your connection and try again.';
   /* Scan receipt stays enabled offline: the scanner page talks to the server itself. */
-  ['btnAdd','btnClear','btnReport'].forEach(id=>$(id).disabled=!ok);
+  ['btnAdd','btnAddFin','btnClear','btnReport'].forEach(id=>$(id).disabled=!ok);
   if(ok&&was)toast('Reconnected to server.');
 }
 function fail(err,label){
@@ -601,7 +667,7 @@ function fail(err,label){
 function filtered(){
   const q=F.search.trim().toLowerCase();
   return inv.filter(i=>{
-    if(q&&!((i.name||'')+' '+(i.sku||'')+' '+(i.category||'')+' '+(i.supplier||'')).toLowerCase().includes(q))return false;
+    if(kindOf(i)!==tab)return false;if(q&&!((i.name||'')+' '+(i.sku||'')+' '+(i.category||'')+' '+(i.supplier||'')).toLowerCase().includes(q))return false;
     if(F.category&&i.category!==F.category)return false;
     if(F.status&&status(i)!==F.status)return false;
     return true;
@@ -619,10 +685,23 @@ function sorted(list){
 }
 
 /* ---------- Render ---------- */
-function stats(){
+const invTab=()=>inv.filter(x=>kindOf(x)===tab);
+function extras(){
+  const cur=invTab(),by={};
+  cur.forEach(x=>{const c=x.category||'Other',b=by[c]||(by[c]={n:0,v:0});b.n++;b.v+=num(x.quantity)*num(x.price)});
+  const cs=Object.keys(by).sort((a,b)=>by[b].v-by[a].v);
+  $('catsTitle').textContent=(tab==='fin'?'Finished product':'Raw material')+' value by category';
+  $('cats').innerHTML=cs.map(c=>`<button class="cat${F.category===c?' on':''}" data-cat="${esc(c)}"><i class="fas ${icon(c)}"></i><div><span>${esc(c)} · ${by[c].n} item${by[c].n!==1?'s':''}</span><b>${ksh(by[c].v)}</b></div></button>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.tab===tab);t.querySelector('b').textContent=inv.filter(x=>kindOf(x)===t.dataset.tab).length});
+  const need=cur.filter(x=>status(x)!=='in'),out=need.filter(x=>status(x)==='out').length;
+  $('lowBar').classList.toggle('show',need.length>0);
+  if(need.length)$('lowMsg').textContent=(tab==='fin'?'Needs production: ':'Restock from quarry: ')+out+' out of stock, '+(need.length-out)+' running low ('+need.slice(0,3).map(x=>x.name).join(', ')+(need.length>3?' +'+(need.length-3)+' more':'')+')';
+}
+function setTab(t){tab=t==='fin'?'fin':'raw';jset('mrc.tab',tab);F.category='';F.status='';el.cat.value='';el.stat.value='';page=1;render()}
+function stats(){extras();
   let u=0,i=0,l=0,o=0,v=0;
-  inv.forEach(x=>{const q=num(x.quantity);u+=q;v+=q*num(x.price);const s=status(x);s==='in'?i++:s==='low'?l++:o++});
-  $('statTotal').textContent=fmtN(inv.length);$('statUnits').textContent=fmtN(u);$('statIn').textContent=fmtN(i);
+  const cur=invTab();cur.forEach(x=>{const q=num(x.quantity);u+=q;v+=q*num(x.price);const s=status(x);s==='in'?i++:s==='low'?l++:o++});
+  $('statTotal').textContent=fmtN(cur.length);$('statUnits').textContent=fmtN(u);$('statIn').textContent=fmtN(i);
   $('statLow').textContent=fmtN(l);$('statOut').textContent=fmtN(o);$('statValue').textContent=ksh(v);
   document.querySelectorAll('button.stat').forEach(b=>b.classList.toggle('on',!!F.status&&F.status===b.dataset.stat));
 }
@@ -652,7 +731,7 @@ function render(){
   el.empty.style.display=none?'block':'none';
   if(none){
     $('emptyTitle').textContent=hasFilter?'No items match your filters':'No inventory items yet';
-    $('emptyText').textContent=hasFilter?'Try a different search or clear the filters.':'Add your first item by typing it in or scanning its label.';
+    $('emptyText').textContent=hasFilter?'Try a different search or clear the filters.':(tab==='fin'?'Add the finished products you produce and sell to customers.':'Add the raw materials you receive from quarries and suppliers.');
   }
   el.foot.textContent=list.length?`Showing ${start+1}–${start+rows.length} of ${list.length} item${list.length!==1?'s':''}`:'Showing 0 items';
   pager(pages);
@@ -721,16 +800,13 @@ table{width:100%;border-collapse:collapse}th,td{border:.2mm solid #000;padding:1
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}</style></head><body>${body}</body></html>`;
 }
 function printDocument(html){
-  const w=window.open('','_blank');
-  if(w){
-    w.document.open();
-    w.document.write(html.replace('</body>','<script>addEventListener("load",function(){setTimeout(function(){focus();print()},350)});addEventListener("afterprint",function(){setTimeout(close,300)})<\/script></body>'));
-    w.document.close();return;
-  }
-  /* pop-ups blocked: print from a hidden frame instead */
+  /* print from a hidden frame: works on phones without pop-up blocking */
   const f=document.createElement('iframe');
-  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Printing was blocked. Allow pop-ups for this site and try again.','error',5000)}setTimeout(()=>f.remove(),60000)},350);
+  f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:600px;border:0';
+  f.onload=()=>setTimeout(()=>{
+    try{f.contentWindow.focus();f.contentWindow.print()}
+    catch(_){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400)}else toast('Printing was blocked. Allow pop-ups and try again.','error',5000)}
+    setTimeout(()=>f.remove(),120000)},400);
   f.srcdoc=html;document.body.appendChild(f);
 }
 const wrapA4=(x,p)=>p==='a4'?`<div style="max-width:120mm;margin:0 auto">${x}</div>`:x;
@@ -783,12 +859,16 @@ function rcText(r){
 }
 /* inventory report */
 function repBody(R,p){
-  const sum=`<div class="row"><span>Items</span><span>${fmtN(R.items.length)}</span></div><div class="row"><span>Total units</span><span>${fmtN(R.u)}</span></div><div class="row"><span>Low stock</span><span>${fmtN(R.l)}</span></div><div class="row"><span>Out of stock</span><span>${fmtN(R.o)}</span></div><div class="row tot"><span>Stock value</span><span>${ksh(R.v)}</span></div>`;
-  const h=docHead('INVENTORY REPORT',`<div>${esc(R.date)}</div>`)+sum+'<hr>';
-  if(p==='a4')return h+`<table><thead><tr><th>Item</th><th>SKU</th><th>Category</th><th>Qty</th><th>Unit price</th><th>Line total</th><th>Status</th></tr></thead><tbody>`
-    +R.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.sku)}</td><td>${esc(x.cat)}</td><td>${fmtN(x.q)} ${esc(x.unit)}</td><td>${ksh(x.p)}</td><td>${ksh(x.q*x.p)}</td><td>${sLabel(x.s)}</td></tr>`).join('')
-    +`<tr><th colspan="3">Total</th><th>${fmtN(R.u)}</th><th></th><th>${ksh(R.v)}</th><th></th></tr></tbody></table>`+tail(p);
-  return h+R.items.map(x=>`<div class="it"><b>${esc(x.name)}</b><div class="mut">${esc(x.sku)} · ${esc(x.cat)}</div><div class="row"><span>${fmtN(x.q)} ${esc(x.unit)} × ${money(x.p)}</span><span>${money(x.q*x.p)}</span></div><div class="mut">${sLabel(x.s)}</div></div>`).join('')+tail(p);
+  const T=R.T,sc={raw:'Raw materials',fin:'Finished products',all:'All stock'}[R.scope];
+  const sum=[['Items',fmtN(R.n)],['Stock value',ksh(T.v)],['Received',ksh(T.vin)],['Issued / sold',ksh(T.vout)],['Low stock',fmtN(T.l)],['Out of stock',fmtN(T.o)]].map(([a,b],i)=>`<div class="row${i===1?' tot':''}"><span>${a}</span><span>${b}</span></div>`).join('');
+  const h=docHead(R.title,`<div>${esc(sc)}</div><div>${esc(R.range)}</div>`)+sum+'<hr><h2>TOTALS BY CATEGORY</h2>';
+  if(p==='a4')return h+`<table><thead><tr><th>Category</th><th>Items</th><th>Qty</th><th>Stock value</th><th>Received</th><th>Issued</th></tr></thead><tbody>`
+    +R.cats.map(c=>`<tr><td>${esc(c.c)}</td><td>${c.n}</td><td>${fmtN(c.q)}</td><td>${ksh(c.v)}</td><td>${ksh(c.vin)}</td><td>${ksh(c.vout)}</td></tr>`).join('')
+    +`<tr><th>Total</th><th>${R.n}</th><th>${fmtN(T.u)}</th><th>${ksh(T.v)}</th><th>${ksh(T.vin)}</th><th>${ksh(T.vout)}</th></tr></tbody></table><hr><h2>ITEMS</h2>`
+    +`<table><thead><tr><th>Item</th><th>Category</th><th>Opening</th><th>Received</th><th>Issued</th><th>Closing</th><th>Value</th><th>Status</th></tr></thead><tbody>`
+    +R.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.cat)}</td><td>${fmtN(r.open)}</td><td>${fmtN(r.rin)}</td><td>${fmtN(r.rout)}</td><td>${fmtN(r.q)} ${esc(r.unit)}</td><td>${ksh(r.v)}</td><td>${sLabel(r.s)}</td></tr>`).join('')+'</tbody></table>'+tail(p);
+  return h+R.cats.map(c=>`<div class="row"><span>${esc(c.c)} (${c.n})</span><span>${money(c.v)}</span></div>`).join('')+'<hr><h2>ITEMS</h2>'
+    +R.rows.map(r=>`<div class="it"><b>${esc(r.name)}</b><div class="mut">${esc(r.sku)} · ${esc(r.cat)}</div><div class="row"><span>Open ${fmtN(r.open)} +${fmtN(r.rin)} -${fmtN(r.rout)}</span><span>${fmtN(r.q)} ${esc(r.unit)}</span></div><div class="row"><span>${sLabel(r.s)}</span><span>${money(r.v)}</span></div></div>`).join('')+tail(p);
 }
 function printReport(){if(!repCur)return;const p=paperKey();printDocument(docHtml(repBody(repCur,p),p,'Inventory report'))}
 /* paper-size pickers (receipt + report share one setting) */
@@ -858,7 +938,7 @@ function handleScanReturn(){
 
   if(field==='lookup'){
     const hit=findSku(text);
-    if(hit){F.search=text;el.search.value=text;sync();page=1;flashId=hit.id;render();
+    if(hit){tab=kindOf(hit);F.search=text;el.search.value=text;sync();page=1;flashId=hit.id;render();
       toast(hit.name+' found. Use the Stock in/out button to receive or issue stock.')}
     else{openModal(null,null,{sku:text});toast('New SKU “'+text+'”. Fill in the details to add it.','warning',4200)}
     return;
@@ -872,7 +952,7 @@ function handleScanReturn(){
 let receiptLines=[],receiptMode='in',receiptBusy=false;
 const toks=s=>String(s||'').toLowerCase().replace(/[^a-z0-9.]+/g,' ').split(' ').filter(w=>w.length>1);
 function autoMatch(name,price){
-  const a=toks(name);if(!a.length||!inv.length)return '';
+  const a=toks(name),inv=invTab();if(!a.length||!inv.length)return '';
   const low=String(name).toLowerCase();let best=0,bid='';
   inv.forEach(it=>{
     let s=0;const b=toks(it.name);
@@ -918,7 +998,7 @@ function openReceiptModal(lines,meta){
 function renderReceiptLines(){
   const host=$('rLines');
   if(!receiptLines.length){host.innerHTML='<p style="color:var(--text-3);padding:18px 0">No lines.</p>';$('rSummary').textContent='0 lines';$('receiptApply').disabled=true;return}
-  const opts=inv.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const opts=invTab().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   host.innerHTML=receiptLines.map((l,i)=>{
     if(receiptMode==='out'&&l.itemId==='__new')l.itemId='';
     const matchOpts='<option value="">— Pick item —</option>'
@@ -979,7 +1059,7 @@ async function createFromLine(l){
   for(let t=0;t<4;t++){
     try{
       const it=await Data.create({name:l.name.trim(),sku:genSku(),category:l.category||'Other',quantity:0,unit:l.unit||'units',
-        price:num(l.price),threshold:10,supplier:'',notes:'Created from a scanned document'});
+        price:num(l.price),threshold:10,supplier:'',notes:'Created from a scanned document',kind:tab});setKind(it.id,tab);
       inv.push(it);return it;
     }catch(err){if(err.status!==409||t===3)throw err}
   }
@@ -1007,6 +1087,7 @@ async function applyReceipt(){
         price:num(l.price)>0?num(l.price):undefined,
         updatePrice:receiptMode==='in'&&$('rUpdPrice').checked&&num(l.price)>0}))});
     (res.items||[]).forEach(u=>{const x=inv.findIndex(i=>i.id===u.id);if(x!==-1)inv[x]={...inv[x],...u};else inv.push(u)});
+    sel.forEach(l=>{const it=inv.find(i=>i.id===l.itemId);if(it)logMove(it,receiptMode,num(l.qty),{customer,ref:reference,price:num(l.price)>0?num(l.price):undefined})});
     setOnline(true);close($('receiptModal'));
     showItem(res.items&&res.items[0]?res.items[0].id:null);
     toast(`${sel.length} line(s) applied.`+(customer?' Customer: '+customer+'.':''));
@@ -1035,9 +1116,10 @@ function openModal(item,draft,scanned){
   if(!online&&!scanned&&!draft){toast('Cannot edit while the server is offline.','warning');return}
   editId=item?item.id:(draft&&draft.editId)||null;
   const it=item||(editId?inv.find(i=>i.id===editId):null);
-  $('modalTitle').innerHTML=editId?'<i class="fas fa-pen-to-square"></i> Edit stock item':'<i class="fas fa-boxes-stacked"></i> Add stock item';
+  $('modalTitle').innerHTML=editId?'<i class="fas fa-pen-to-square"></i> Edit stock item':'<i class="fas fa-boxes-stacked"></i> Add '+(tab==='fin'?'finished product':'raw material');
   el.save.innerHTML='<i class="fas fa-check"></i> '+(editId?'Update item':'Save item');
   el.form.reset();clearErrors();
+  document.querySelector('label[for=fSupplier]').textContent=tab==='fin'?'Batch / produced at':'Supplier / quarry';
   if(draft&&draft.values){Object.entries(draft.values).forEach(([id,v])=>{$(id).value=v})}
   else if(it){
     $('fName').value=it.name||'';$('fSku').value=it.sku||'';$('fCategory').value=it.category||'';
@@ -1074,13 +1156,13 @@ el.form.addEventListener('submit',async e=>{
   if(v('fSku')&&!checkSku())errs.push(['fSku','SKU "'+v('fSku')+'" already exists.']);
   if(errs.length){errs.forEach(([id])=>$(id).classList.add('bad'));$(errs[0][0]).focus();toast(errs[0][1],'error');return}
   const payload={name:v('fName'),sku:v('fSku'),category:$('fCategory').value,quantity:num(v('fQty')),unit:v('fUnit')||'units',
-    price:num(v('fPrice')),threshold:v('fThreshold')===''?10:num(v('fThreshold')),supplier:v('fSupplier'),notes:v('fNotes')};
+    price:num(v('fPrice')),threshold:v('fThreshold')===''?10:num(v('fThreshold')),supplier:v('fSupplier'),notes:v('fNotes'),kind:editId?kindOf(inv.find(i=>i.id===editId)||{}):tab};
   const wasEdit=!!editId;
   el.save.disabled=true;el.save.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving…';
   try{
     let id=editId;
-    if(wasEdit){const u=await Data.update(editId,payload);const x=inv.findIndex(i=>i.id===editId);if(x!==-1)inv[x]={...inv[x],...u,...payload};toast('Item updated.')}
-    else{const c=await Data.create(payload);id=(c&&c.id)||'temp_'+Date.now();inv.push(c||{...payload,id});toast('Item added to inventory.')}
+    if(wasEdit){const u=await Data.update(editId,payload);const x=inv.findIndex(i=>i.id===editId);if(x!==-1)inv[x]={...inv[x],...u,...payload};setKind(editId,payload.kind);toast('Item updated.')}
+    else{const c=await Data.create(payload);id=(c&&c.id)||'temp_'+Date.now();inv.push(c||{...payload,id});setKind(id,payload.kind);const ni=inv[inv.length-1];ni.kind=payload.kind;if(payload.quantity>0)logMove(ni,'in',payload.quantity,{ref:'Opening stock'});toast('Item added to inventory.')}
     setOnline(true);closeModal();
     F.search='';F.category='';F.status='';el.search.value='';el.cat.value='';el.stat.value='';sync();
     sortKey='name';
@@ -1094,7 +1176,11 @@ const mtype=()=>el.moveForm.querySelector('input[name=mtype]:checked').value;
 function openMove(item){
   if(!online){toast('Cannot record movement while the server is offline.','warning');return}
   moveId=item.id;$('moveItem').textContent=item.name+' · '+item.sku;
-  el.moveForm.reset();movePreview();open(el.move);setTimeout(()=>el.moveQty.focus(),120);
+  el.moveForm.reset();const fin=kindOf(item)==='fin';
+  $('mInLbl').textContent=fin?'Add produced stock':'Receive from quarry';$('mOutLbl').textContent=fin?'Issue to customer':'Issue to production';
+  el.moveForm.querySelector('input[name=mtype][value='+(fin?'out':'in')+']').checked=true;
+  document.querySelector('label[for=moveCustomer]').textContent=fin?'Customer name (shown on the receipt)':'Issued to / batch (shown on the receipt)';
+  movePreview();open(el.move);setTimeout(()=>el.moveQty.focus(),120);
 }
 function closeMove(){close(el.move);moveId=null;el.moveForm.reset()}
 function movePreview(){
@@ -1112,13 +1198,13 @@ el.moveForm.addEventListener('submit',async e=>{
   const kind=mtype(),next=kind==='out'?num(it.quantity)-amt:num(it.quantity)+amt;
   if(next<0){toast('Not enough stock. You cannot issue more than the available balance.','error');return}
   const payload={name:it.name,sku:it.sku,category:it.category,quantity:next,unit:it.unit||'units',price:num(it.price),
-    threshold:thr(it),supplier:it.supplier||'',notes:it.notes||''};
+    threshold:thr(it),supplier:it.supplier||'',notes:it.notes||'',kind:kindOf(it)};
   const customer=$('moveCustomer').value.trim(),ref=$('moveNote').value.trim(),wantRc=$('movePrintRc').checked;
   const b=$('moveSave');b.disabled=true;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving…';
   try{
     const u=await Data.update(it.id,payload);const x=inv.findIndex(r=>r.id===it.id);
     if(x!==-1)inv[x]={...it,...(u||{}),...payload};
-    setOnline(true);const id=it.id,u2=it.unit||'units';closeMove();flashId=id;render();
+    logMove(it,kind,amt,{customer,ref});setOnline(true);const id=it.id,u2=it.unit||'units';closeMove();flashId=id;render();
     toast((kind==='out'?'Stock issued.':'Stock received.')+' New balance: '+fmtN(next)+' '+u2);
     if(kind==='out'&&wantRc)showRc(makeRc([{name:it.name,sku:it.sku,unit:u2,qty:amt,price:num(it.price)}],{customer,ref}));
   }catch(err){fail(err,'Recording movement')}
@@ -1156,22 +1242,43 @@ $('btnClear').addEventListener('click',async function(){
 });
 
 /* ---------- Report ---------- */
+function periodRange(per,back){
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();let s,e;
+  if(per==='week'){s=new Date(y,m,d-((n.getDay()+6)%7)-7*back);e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+7)}
+  else if(per==='fortnight'){s=new Date(y,m,d-13-14*back);e=new Date(y,m,d+1-14*back)}
+  else{s=new Date(y,m-back,1);e=new Date(y,m-back+1,1)}
+  return[s.getTime(),e.getTime()];
+}
+function buildReport(){
+  const per=$('rPeriod').value,[s,e]=periodRange(per,+$('rWhich').value),scope=$('rScope').value,mv=jget(MOVE_KEY,[]);
+  const rows=sorted(inv.filter(i=>scope==='all'||kindOf(i)===scope)).map(i=>{
+    let rin=0,rout=0,vin=0,vout=0,later=0;
+    mv.forEach(x=>{if(x.id!==i.id)return;
+      if(x.t>=e)later+=x.type==='in'?x.qty:-x.qty;
+      else if(x.t>=s){const v=x.adj?0:x.qty*x.price;if(x.type==='in'){rin+=x.qty;vin+=v}else{rout+=x.qty;vout+=v}}});
+    const q=num(i.quantity)-later,p=num(i.price);
+    return{name:i.name||'',sku:i.sku||'',cat:i.category||'Other',unit:i.unit||'',open:q-rin+rout,rin,rout,vin,vout,q,p,v:q*p,s:status(i)};
+  });
+  const by={};rows.forEach(r=>{const b=by[r.cat]||(by[r.cat]={n:0,q:0,v:0,vin:0,vout:0});b.n++;b.q+=r.q;b.v+=r.v;b.vin+=r.vin;b.vout+=r.vout});
+  const T=rows.reduce((a,r)=>({u:a.u+r.q,v:a.v+r.v,vin:a.vin+r.vin,vout:a.vout+r.vout,l:a.l+(r.s==='low'?1:0),o:a.o+(r.s==='out'?1:0)}),{u:0,v:0,vin:0,vout:0,l:0,o:0});
+  const f=t=>new Date(t).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
+  return{title:{week:'WEEKLY',fortnight:'FORTNIGHTLY',month:'MONTHLY'}[per]+' REPORT',scope,range:f(s)+' – '+f(e-1),rows,cats:Object.keys(by).sort().map(c=>({c,...by[c]})),T,n:rows.length};
+}
+function renderReport(){
+  const R=repCur=buildReport(),T=R.T;
+  $('rDate').textContent=R.range;$('rCount').textContent=R.n+' item'+(R.n!==1?'s':'');
+  $('rTotal').textContent=fmtN(R.n);$('rValue').textContent=ksh(T.v);$('rRecv').textContent=ksh(T.vin);$('rIssd').textContent=ksh(T.vout);
+  $('rLow').textContent=fmtN(T.l);$('rOutN').textContent=fmtN(T.o);
+  $('rCatBody').innerHTML=R.cats.map(c=>`<tr><td>${esc(c.c)}</td><td>${c.n}</td><td>${fmtN(c.q)}</td><td>${ksh(c.v)}</td><td>${ksh(c.vin)}</td><td>${ksh(c.vout)}</td></tr>`).join('')
+    +`<tr class="total"><td>Total</td><td>${R.n}</td><td>${fmtN(T.u)}</td><td>${ksh(T.v)}</td><td>${ksh(T.vin)}</td><td>${ksh(T.vout)}</td></tr>`;
+  $('rBody').innerHTML=R.rows.map(r=>`<tr><td>${esc(r.name)}<span class="psub">${esc(r.sku)}</span></td><td>${esc(r.cat)}</td><td>${fmtN(r.open)}</td><td>${r.rin?'+'+fmtN(r.rin):'–'}</td><td>${r.rout?'-'+fmtN(r.rout):'–'}</td><td><b>${fmtN(r.q)}</b> <span style="color:var(--text-3);font-size:.78rem">${esc(r.unit)}</span></td><td>${ksh(r.v)}</td><td><span class="${sClass(r.s)}">${sLabel(r.s)}</span></td></tr>`).join('');
+}
 function openReport(){
   if(!inv.length)return toast('Nothing to report: inventory is empty.','warning');
-  const now=new Date(),items=sorted(filtered());
-  const dateTxt=now.toLocaleDateString('en-KE',{year:'numeric',month:'short',day:'numeric'})+' · '+now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
-  $('rDate').textContent=dateTxt;
-  $('rCount').textContent=items.length+' item'+(items.length!==1?'s':'');
-  let u=0,l=0,o=0,v=0;
-  $('rBody').innerHTML=items.map(i=>{
-    const q=num(i.quantity),p=num(i.price),s=status(i);u+=q;v+=q*p;if(s==='low')l++;if(s==='out')o++;
-    return `<tr><td>${esc(i.name)}</td><td class="sku">${esc(i.sku)}</td><td>${esc(i.category)}</td><td>${fmtN(q)} <span style="color:var(--text-3);font-size:.78rem">${esc(i.unit||'')}</span></td><td>${ksh(p)}</td><td>${ksh(q*p)}</td><td><span class="${sClass(s)}">${sLabel(s)}</span></td></tr>`;
-  }).join('')+`<tr class="total"><td colspan="3">Total</td><td>${fmtN(u)}</td><td>—</td><td>${ksh(v)}</td><td>—</td></tr>`;
-  $('rTotal').textContent=fmtN(items.length);$('rUnits').textContent=fmtN(u);$('rLow').textContent=fmtN(l);$('rOut').textContent=fmtN(o);$('rValue').textContent=ksh(v);
-  repCur={date:dateTxt,u,l,o,v,items:items.map(i=>({name:i.name||'',sku:i.sku||'',cat:i.category||'',unit:i.unit||'',q:num(i.quantity),p:num(i.price),s:status(i)}))};
-  open(el.report);document.body.style.overflow='hidden';
+  $('rScope').value=tab;renderReport();open(el.report);document.body.style.overflow='hidden';
 }
 function closeReport(){close(el.report);document.body.style.overflow=''}
+['rPeriod','rWhich','rScope'].forEach(id=>$(id).onchange=renderReport);
 $('btnReport').onclick=openReport;$('reportClose').onclick=closeReport;$('reportDone').onclick=closeReport;
 
 /* ---------- Filters, search, sort ---------- */
@@ -1193,7 +1300,11 @@ $('btnRetry').onclick=async function(){
 };
 
 /* ---------- Modal wiring ---------- */
-$('btnAdd').onclick=()=>openModal();
+$('btnAdd').onclick=()=>{if(tab!=='raw')setTab('raw');openModal()};
+$('btnAddFin').onclick=()=>{if(tab!=='fin')setTab('fin');openModal()};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setTab(t.dataset.tab));
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;F.category=F.category===b.dataset.cat?'':b.dataset.cat;el.cat.value=F.category;page=1;render()};
+$('lowBtn').onclick=()=>{if(tab==='raw')return $('btnRestock').click();sortKey='status';sortDir='asc';F.status='';el.stat.value='';page=1;render()};
 $('btnScanReceipt').onclick=gotoReceiptScanner;
 $('modalClose').onclick=$('modalCancel').onclick=closeModal;
 $('moveClose').onclick=$('moveCancel').onclick=closeMove;
@@ -1224,6 +1335,149 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',ev=>{
 });
 /* Back button from the scanner can restore a stale page from cache: refresh data */
 addEventListener('pageshow',e=>{if(e.persisted)load(false)});
+
+/* ================= v2 tools ================= */
+const RCP_KEY='mrc.recipes',ROQ_KEY='mrc.reorder',day=864e5;
+const dt=t=>new Date(t).toLocaleDateString('en-KE',{day:'2-digit',month:'short'})+' '+new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+const X={m:$('xModal'),show(t,b,f){X.m.querySelector('#xTitle').innerHTML=t;$('xBody').innerHTML=b;$('xFoot').innerHTML=f||'';$('xBody').oninput=$('xBody').onchange=$('xBody').onclick=null;open(X.m)},hide(){close(X.m)}};
+$('xClose').onclick=()=>X.hide();
+X.m.addEventListener('mousedown',e=>{if(e.target===X.m)X.hide()});
+X.m.addEventListener('click',e=>{if(e.target.closest('#xCancel'))X.hide()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&X.m.classList.contains('open'))X.hide()});
+const CANCEL='<button class="btn btn-outline" id="xCancel">Cancel</button>';
+async function setQty(it,q){
+  const p={name:it.name,sku:it.sku,category:it.category,quantity:q,unit:it.unit||'units',price:num(it.price),threshold:thr(it),supplier:it.supplier||'',notes:it.notes||'',kind:kindOf(it)};
+  const u=await Data.update(it.id,p),x=inv.findIndex(r=>r.id===it.id);inv[x]={...it,...(u||{}),...p};return inv[x];
+}
+function dailyUse(id){
+  const now=Date.now(),mv=jget(MOVE_KEY,[]).filter(m=>m.id===id&&m.type==='out'&&now-m.t<30*day);
+  if(!mv.length)return 0;
+  const span=Math.max(7,Math.min(30,(now-Math.min(...mv.map(m=>m.t)))/day));
+  return mv.reduce((a,m)=>a+m.qty,0)/span;
+}
+
+/* ---- Item history + adjustments ---- */
+function openDetail(id){
+  const it=inv.find(i=>i.id===id);if(!it)return;
+  const mv=jget(MOVE_KEY,[]).filter(m=>m.id===id).sort((a,b)=>b.t-a.t),use=dailyUse(id),q=num(it.quantity);let bal=q;
+  const rows=mv.map(m=>{const after=bal;bal-=m.type==='in'?m.qty:-m.qty;
+    return `<tr><td>${dt(m.t)}</td><td><b>${m.type==='in'?'+':'-'}${fmtN(m.qty)}</b></td><td>${fmtN(after)}</td><td style="white-space:normal">${esc([m.reason,m.ref,m.customer].filter(Boolean).join(' · '))}</td><td>${esc(m.who||'')}</td></tr>`}).join('');
+  X.show('<i class="fas fa-clock-rotate-left"></i> '+esc(it.name),
+   `<div class="sum"><div><b>${fmtN(q)}</b><span>In stock (${esc(it.unit||'units')})</span></div><div><b>${use?fmtN(round2(use)):'–'}</b><span>Avg used / day</span></div><div><b>${use?fmtN(Math.floor(q/use)):'–'}</b><span>Days left</span></div></div>
+    <div class="sh">Adjust stock</div>
+    <div class="grid"><div class="fg"><label for="aDir">Direction</label><select id="aDir"><option value="out">Remove (loss)</option><option value="in">Add (found / return)</option></select></div>
+    <div class="fg"><label for="aQty">Quantity</label><input type="number" id="aQty" min="0" step="any" inputmode="decimal"></div>
+    <div class="fg full"><label for="aWhy">Reason</label><select id="aWhy"><option>Breakage</option><option>Spillage</option><option>Recount</option><option>Customer return</option><option>Theft / missing</option><option>Other</option></select></div></div>
+    <div class="sh" style="margin-top:20px">History</div>
+    <div class="rt"><table style="min-width:520px"><thead><tr><th>When</th><th>Qty</th><th>Balance</th><th>Details</th><th>By</th></tr></thead><tbody>${rows||'<tr><td colspan="5" style="color:var(--text-3)">No movements recorded yet.</td></tr>'}</tbody></table></div>`,
+   CANCEL.replace('Cancel','Close')+'<button class="btn btn-primary" id="aSave"><i class="fas fa-check"></i> Save adjustment</button>');
+  $('aSave').onclick=async()=>{
+    const a=num($('aQty').value),d=$('aDir').value;
+    if(a<=0)return toast('Enter a quantity.','error');
+    if(d==='out'&&a>q)return toast('You cannot remove more than is in stock.','error');
+    try{await setQty(it,round2(q+(d==='in'?a:-a)));logMove(it,d,a,{adj:true,reason:'Adjustment: '+$('aWhy').value});setOnline(true);X.hide();render();toast('Adjustment saved.')}
+    catch(e){fail(e,'Adjustment')}
+  };
+}
+el.tbody.addEventListener('click',e=>{const p=e.target.closest('.pinfo');if(p)openDetail(p.closest('tr').dataset.id)});
+
+/* ---- Stock-take ---- */
+$('btnCount').onclick=()=>{
+  const list=sorted(invTab());if(!list.length)return toast('No items to count.','warning');
+  X.show('<i class="fas fa-clipboard-check"></i> Stock-take · '+(tab==='fin'?'Finished products':'Raw materials'),
+   `<div class="scan-note"><i class="fas fa-circle-info"></i><span>Type what you physically counted. Leave blank to skip an item.</span></div>`
+   +list.map(i=>`<div class="rl" data-id="${esc(i.id)}" data-exp="${num(i.quantity)}"><div class="rl-top"><b>${esc(i.name)}</b><span class="hint">Expected ${fmtN(i.quantity)} ${esc(i.unit||'')}</span></div><div class="rl-nums" style="grid-template-columns:1fr 1fr"><label>Counted<input type="number" step="any" inputmode="decimal" data-ct></label><label>Difference<input type="text" readonly data-df value="–"></label></div></div>`).join(''),
+   '<span class="hint" id="ctSum" style="margin-right:auto"></span>'+CANCEL+'<button class="btn btn-primary" id="ctApply"><i class="fas fa-check"></i> Apply counts</button>');
+  const diffs=()=>[...$('xBody').querySelectorAll('.rl')].map(w=>{const v=w.querySelector('[data-ct]').value;return v===''?null:{id:w.dataset.id,d:round2(num(v)-num(w.dataset.exp))}});
+  $('xBody').oninput=e=>{const w=e.target.closest('.rl');if(!w)return;const v=e.target.value,df=w.querySelector('[data-df]');
+    if(v===''){df.value='–';df.style.color=''}else{const d=round2(num(v)-num(w.dataset.exp));df.value=(d>0?'+':'')+fmtN(d);df.style.color=d<0?'var(--danger)':d>0?'var(--ok)':''}
+    const n=diffs().filter(x=>x&&x.d!==0).length;$('ctSum').textContent=n+' difference'+(n!==1?'s':'')};
+  $('ctApply').onclick=async()=>{
+    const ch=diffs().filter(x=>x&&x.d!==0);
+    if(!ch.length){X.hide();return toast('Counts match the system. No changes.')}
+    if(!confirm('Update '+ch.length+' item(s) to the counted quantities?'))return;
+    try{for(const c of ch){const it=inv.find(i=>i.id===c.id);await setQty(it,round2(num(it.quantity)+c.d));logMove(it,c.d>0?'in':'out',Math.abs(c.d),{adj:true,reason:'Stock-take'})}
+      setOnline(true);X.hide();render();toast('Stock-take applied to '+ch.length+' item(s).')}
+    catch(err){fail(err,'Stock-take')}
+  };
+};
+
+/* ---- Production: recipes, yield & "how much can I make" ---- */
+function openProduce(){
+  const fins=inv.filter(i=>kindOf(i)==='fin'),raws=inv.filter(i=>kindOf(i)==='raw');
+  if(!fins.length||!raws.length)return toast('Add at least one raw material and one finished product first.','warning');
+  const R=jget(RCP_KEY,{});let lines=[];
+  const P=()=>inv.find(i=>i.id===$('pPro').value);
+  const upd=()=>{
+    const q=num($('pQty').value);let can=Infinity,lim='';
+    $('pRcp').querySelectorAll('.rl').forEach(w=>{
+      const l=lines[+w.dataset.i],r=inv.find(x=>x.id===l.id),exp=q*num(l.per),a=w.querySelector('[data-act]');
+      a.placeholder=q>0?String(round2(exp)):'';
+      const used=l.act!==''&&l.act!=null?num(l.act):exp,wd=round2(used-exp);
+      w.querySelector('[data-w]').textContent=q>0&&exp>0?'Expected '+fmtN(round2(exp))+(wd?' · '+(wd>0?'waste +':'saved ')+fmtN(Math.abs(wd))+' ('+Math.round(Math.abs(wd)/exp*100)+'%)':''):'';
+      if(r&&num(l.per)>0){const c=Math.floor(num(r.quantity)/num(l.per));if(c<can){can=c;lim=r.name}}});
+    $('pCan').innerHTML=can<Infinity?'<b>You can make up to '+fmtN(can)+'</b> '+esc(P().unit||'units')+' with current stock (limited by '+esc(lim)+').':'Add recipe materials to see how much you can make.';
+  };
+  const draw=()=>{
+    $('pRcp').innerHTML=lines.map((l,i)=>`<div class="rl" data-i="${i}"><div class="rl-top"><select data-k="id">${raws.map(r=>`<option value="${esc(r.id)}"${r.id===l.id?' selected':''}>${esc(r.name)} (${fmtN(r.quantity)} ${esc(r.unit||'')})</option>`).join('')}</select><button type="button" class="chip-btn plain" data-rm aria-label="Remove"><i class="fas fa-xmark"></i></button></div><div class="rl-nums" style="grid-template-columns:1fr 1fr"><label>Per 1 unit<input type="number" step="any" inputmode="decimal" data-k="per" value="${esc(l.per)}"></label><label>Actually used<input type="number" step="any" inputmode="decimal" data-k="act" data-act value="${esc(l.act||'')}"></label></div><div class="hint" data-w></div></div>`).join('')
+      +'<button type="button" class="btn btn-outline" id="pAdd"><i class="fas fa-plus"></i> Add material</button>';
+    upd();
+  };
+  const load=()=>{lines=(R[P().id]||[]).map(l=>({id:l.id,per:l.per,act:''}));draw()};
+  const saveR=()=>{R[P().id]=lines.filter(l=>num(l.per)>0).map(l=>({id:l.id,per:num(l.per)}));jset(RCP_KEY,R)};
+  X.show('<i class="fas fa-industry"></i> Produce finished product',
+   `<div class="grid"><div class="fg full"><label for="pPro">Product</label><select id="pPro">${fins.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></div>
+    <div class="fg"><label for="pQty">Quantity produced</label><input type="number" id="pQty" min="0" step="any" inputmode="decimal" placeholder="e.g. 20"></div>
+    <div class="fg"><label for="pNote">Batch / note</label><input id="pNote" placeholder="Optional"></div></div>
+    <div class="sh" style="margin-top:20px">Recipe: materials per 1 unit</div><div id="pRcp"></div><div class="info-box" id="pCan" style="margin-top:12px"></div>`,
+   CANCEL+'<button class="btn btn-outline" id="pSave"><i class="fas fa-floppy-disk"></i> Save recipe</button><button class="btn btn-primary" id="pGo"><i class="fas fa-check"></i> Record production</button>');
+  $('xBody').onchange=e=>{const t=e.target;if(t.id==='pPro')load();else if(t.dataset.k==='id'){lines[+t.closest('.rl').dataset.i].id=t.value;upd()}};
+  $('xBody').oninput=e=>{const t=e.target;if(t.id==='pQty')return upd();const w=t.closest('.rl');if(w&&t.dataset.k&&t.dataset.k!=='id'){lines[+w.dataset.i][t.dataset.k]=t.value;upd()}};
+  $('xBody').onclick=e=>{
+    if(e.target.closest('#pAdd')){lines.push({id:raws[0].id,per:'',act:''});draw()}
+    const rm=e.target.closest('[data-rm]');if(rm){lines.splice(+rm.closest('.rl').dataset.i,1);draw()}};
+  $('pSave').onclick=()=>{saveR();toast('Recipe saved.')};
+  $('pGo').onclick=async()=>{
+    const q=num($('pQty').value),p=P(),note=$('pNote').value.trim();
+    if(q<=0)return toast('Enter the quantity produced.','error');
+    const use=lines.filter(l=>num(l.per)>0).map(l=>({r:inv.find(x=>x.id===l.id),exp:round2(q*num(l.per)),used:l.act!==''&&l.act!=null?num(l.act):round2(q*num(l.per))}));
+    if(!use.length)return toast('Add the materials used in the recipe.','error');
+    const short=use.find(u=>u.used>num(u.r.quantity));if(short)return toast('Not enough '+short.r.name+' in stock.','error',4500);
+    const btn=$('pGo');btn.disabled=true;
+    try{
+      for(const u of use){await setQty(u.r,round2(num(u.r.quantity)-u.used));logMove(u.r,'out',u.used,{adj:true,reason:'Used in production: '+p.name+' x'+q+(u.used>u.exp?' (waste '+round2(u.used-u.exp)+')':''),ref:note})}
+      const np=await setQty(p,round2(num(p.quantity)+q));logMove(p,'in',q,{adj:true,reason:'Produced',ref:note});
+      saveR();setOnline(true);X.hide();setTab('fin');flashId=p.id;render();toast(fmtN(q)+' '+(p.unit||'units')+' of '+p.name+' produced. Materials deducted.');
+    }catch(err){fail(err,'Production');btn.disabled=false}
+  };
+  load();
+}
+$('btnProduce').onclick=openProduce;
+
+/* ---- Restock: days left, reorder qty, lead time, WhatsApp PO ---- */
+$('btnRestock').onclick=()=>{
+  const O=jget(ROQ_KEY,{});
+  const rows=inv.filter(i=>kindOf(i)==='raw').map(i=>{
+    const o=O[i.id]||{},use=dailyUse(i.id),q=num(i.quantity),ld=o.ld!=null&&o.ld!==''?num(o.ld):3,dl=use>0?q/use:Infinity;
+    return{i,use,dl,ld,oq:o.oq!=null&&o.oq!==''?num(o.oq):Math.max(thr(i)*3-q,thr(i)),need:status(i)!=='in'||dl<=ld+2};
+  }).filter(r=>r.need);
+  if(!rows.length)return toast('Nothing needs restocking right now.');
+  const by=r=>r.dl===Infinity?'':r.dl-r.ld<=0?'Order today':'Order by '+new Date(Date.now()+(r.dl-r.ld)*day).toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'});
+  X.show('<i class="fas fa-cart-shopping"></i> Restock &amp; order',
+   rows.map((r,k)=>{const s=status(r.i);return `<div class="rl" data-k="${k}"><div class="rl-top"><b>${esc(r.i.name)}</b><span class="${sClass(s)}">${sLabel(s)}</span></div>
+     <div class="hint" style="margin-bottom:8px">${fmtN(r.i.quantity)} ${esc(r.i.unit||'')} left · ${r.use?fmtN(round2(r.use))+'/day · about '+fmtN(Math.floor(r.dl))+' days left':'no usage data yet'}${by(r)?' · <b>'+by(r)+'</b>':''}<br>Supplier: ${esc(r.i.supplier||'not set')}</div>
+     <div class="rl-nums" style="grid-template-columns:1fr 1fr"><label>Order quantity<input type="number" step="any" inputmode="decimal" data-f="oq" value="${round2(r.oq)}"></label><label>Lead time (days)<input type="number" step="1" inputmode="numeric" data-f="ld" value="${r.ld}"></label></div></div>`}).join(''),
+   CANCEL+'<button class="btn btn-primary" id="poWa"><i class="fab fa-whatsapp"></i> Send order on WhatsApp</button>');
+  $('xBody').oninput=e=>{const t=e.target,w=t.closest('.rl');if(!w||!t.dataset.f)return;const r=rows[+w.dataset.k];r[t.dataset.f]=num(t.value);
+    O[r.i.id]={oq:r.oq,ld:r.ld};jset(ROQ_KEY,O)};
+  $('poWa').onclick=()=>{
+    const g={};rows.filter(r=>r.oq>0).forEach(r=>{(g[r.i.supplier||'Supplier']=g[r.i.supplier||'Supplier']||[]).push(r)});
+    const txt=['*Purchase order · '+BIZ.name+'*',new Date().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'})]
+      .concat(Object.keys(g).flatMap(s=>['','*'+s+'*'].concat(g[s].map(r=>'• '+r.i.name+': '+fmtN(r.oq)+' '+(r.i.unit||'')+' (needed within '+r.ld+' days)'))))
+      .concat(['','Please confirm availability and price. Asante.']).join('\n');
+    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+  };
+};
 
 /* ---------- Boot ---------- */
 load().then(handleScanReturn);
