@@ -1,3 +1,4 @@
+
 {
   "id": "/",
   "name": "Maricopa Concrete & Allied Co.",
@@ -8,24 +9,33 @@
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#1e1e1e",
   "theme_color": "#2a2a2a",
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ],
   "icons": [
     {
-      "src": "download.png",
+      "src": "/download.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "download.png",
+      "src": "/download.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "download.png",
+      "src": "/download.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
