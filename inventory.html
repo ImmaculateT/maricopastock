@@ -109,7 +109,9 @@ html[data-theme=dark] .pg.on{background:var(--ac);color:#1a2b3c}.pg:disabled{opa
 .sum div{background:var(--sf2);border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:center}.sum b{display:block;font-size:1.1rem;overflow-wrap:anywhere}.sum span{font-size:.72rem;color:var(--tx2);text-transform:uppercase}
 .rtb{border:1px solid var(--ln);border-radius:14px;overflow-x:auto}.rtb table{min-width:620px}.rtb td,.rtb th{padding:10px 14px}
 .rep td:not(:first-child),.rep th:not(:first-child){text-align:right;white-space:nowrap}
-.rep tfoot td{font-weight:700;background:var(--sf2);border-top:2px solid var(--ln2);border-bottom:0}
+.rep table.g{margin-bottom:14px}.rep table.g:last-child{margin-bottom:0}
+.rep tr.tr td{font-weight:700;background:var(--sf2);border-top:2px solid var(--ln2)}
+.rep tr.ch th{background:var(--acb);color:var(--acs);text-align:left;font-size:.8rem;text-transform:none;letter-spacing:0}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
 .mbtn{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--ln2);background:var(--sf2);font-weight:600;font-size:.9rem;cursor:pointer;text-align:left;min-height:52px;color:var(--tx)}
 .mbtn i{width:22px;text-align:center;color:var(--acs)}.mbtn:hover{border-color:var(--ac)}
@@ -421,7 +423,9 @@ function printDoc(body,title){
 h1{font-size:1.6em;text-align:center;font-weight:800}h2{font-size:1.1em;text-align:center;margin:1mm 0}.c{text-align:center}.cap{text-align:center;font-size:.78em;font-weight:500}.thx{font-size:1.4em;font-weight:800;text-align:center;margin-top:3mm}
 hr{border:0;border-top:.4mm dashed #000;margin:2.5mm 0}.row{display:flex;justify-content:space-between;gap:3mm}.it{padding:1.5mm 0;border-bottom:.2mm dotted #000;break-inside:avoid}.it b{display:block}.tot{font-size:1.25em;font-weight:800}
 .sig{display:flex;gap:6mm;margin-top:10mm}.sig span{flex:1;border-top:.3mm solid #000;padding-top:1mm;text-align:center;font-size:.8em}
-table{width:100%;border-collapse:collapse;margin:2mm 0}th,td{border:.2mm solid #000;padding:1mm 1.5mm;font-size:.82em;text-align:right}th:first-child,td:first-child{text-align:left}tr.tr td{font-weight:800}`;
+table{width:100%;border-collapse:collapse;margin:2mm 0;table-layout:auto}th,td{border:.2mm solid #000;padding:1mm 1.5mm;font-size:.82em;text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left;word-break:break-word}
+thead{display:table-header-group}tr{break-inside:avoid}th{background:#eee;font-weight:800}tr.ch th{background:#ccc;text-align:left;font-size:.9em}tr.tr td{font-weight:800;border-top:.5mm solid #000}
+table.p80 th,table.p80 td{font-size:.74em;padding:.8mm 1mm}table.p58 th,table.p58 td{font-size:.68em;padding:.6mm .8mm}`;
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${t?body:'<div style="max-width:190mm;margin:auto">'+body+'</div>'}</body></html>`;
   const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:600px;border:0';
   f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Printing was blocked. Allow pop-ups and try again.','error',5000)}setTimeout(()=>f.remove(),120000)},400);
@@ -683,7 +687,7 @@ function openRestock(){
     window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}}
 $('lowb').onclick=()=>{if(tab==='raw')return openRestock();sortKey='status';sortDir='asc';F.st='';$('fSt').value='';page=1;render()};
 
-/* ================= Report (lean tables) ================= */
+/* ================= Report (grouped by category, tables everywhere) ================= */
 function periodRange(per,back){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();let s,e;
   if(per==='week'){s=new Date(y,m,d-((n.getDay()+6)%7)-7*back);e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+7)}
   else if(per==='fortnight'){s=new Date(y,m,d-13-14*back);e=new Date(y,m,d+1-14*back)}else{s=new Date(y,m-back,1);e=new Date(y,m-back+1,1)}
@@ -698,26 +702,47 @@ function buildReport(per,back,scope){const[s,e]=periodRange(per,back),byItem=new
       else if(x.kind==='production'){rprod+=x.q;vprod+=v}
       else radj+=x.d});
     const q=r6(num(i.quantity)-later);
-    return{name:i.name||'',sku:i.sku||'',cat:i.category||'Other',unit:i.unit||'',open:r6(q-rin+rout+rprod-radj),rin:r6(rin),rout:r6(rout),rprod:r6(rprod),radj:r6(radj),vin,vout,vprod,q,v:q*unitValue(i),s:status(i)}});
-  const by={};rows.forEach(r=>{const b=by[r.cat]||(by[r.cat]={n:0,q:0,v:0,vin:0,vout:0,vprod:0});b.n++;b.q+=r.q;b.v+=r.v;b.vin+=r.vin;b.vout+=r.vout;b.vprod+=r.vprod});
+    return{name:i.name||'',sku:i.sku||'',cat:i.category||'Other',unit:i.unit||'',open:r6(q-rin+rout+rprod-radj),rin:r6(rin),out:r6(rout+rprod),radj:r6(radj),vin,vout,vprod,q,v:q*unitValue(i)}});
+  const by={};rows.forEach(r=>{const b=by[r.cat]||(by[r.cat]={n:0,q:0,v:0,vin:0,vout:0,vprod:0,open:0,rin:0,out:0,radj:0,rows:[]});
+    b.n++;b.q+=r.q;b.v+=r.v;b.vin+=r.vin;b.vout+=r.vout;b.vprod+=r.vprod;b.open+=r.open;b.rin+=r.rin;b.out+=r.out;b.radj+=r.radj;b.rows.push(r)});
   const T=rows.reduce((a,r)=>({q:a.q+r.q,v:a.v+r.v,vin:a.vin+r.vin,vout:a.vout+r.vout,vprod:a.vprod+r.vprod}),{q:0,v:0,vin:0,vout:0,vprod:0});
   return{title:{week:'WEEKLY',fortnight:'FORTNIGHTLY',month:'MONTHLY'}[per]+' REPORT',scope,range:dstr(s)+' – '+dstr(e-1),rows,cats:Object.keys(by).sort().map(c=>({c,...by[c]})),T,n:rows.length}}
 const SCOPE_L={raw:'Raw materials',fin:'Finished products',all:'All stock'};
-const adjTxt=r=>r.radj?(r.radj>0?'+':'')+fmt(r.radj):'–';
-// Category table: Category · Items · Qty · Value · Received · Issued · Production
-function catTable(R){return `<table><thead><tr><th>Category</th><th>Items</th><th>Qty</th><th>Value</th><th>Received</th><th>Issued</th><th>Production</th></tr></thead><tbody>${R.cats.map(c=>`<tr><td>${esc(c.c)}</td><td>${c.n}</td><td>${fmt(c.q)}</td><td>${ksh(c.v)}</td><td>${ksh(c.vin)}</td><td>${ksh(c.vout)}</td><td>${ksh(c.vprod)}</td></tr>`).join('')}</tbody><tfoot><tr class="tr"><td>Total</td><td>${R.n}</td><td>${fmt(R.T.q)}</td><td>${ksh(R.T.v)}</td><td>${ksh(R.T.vin)}</td><td>${ksh(R.T.vout)}</td><td>${ksh(R.T.vprod)}</td></tr></tfoot></table>`}
-// Item table: Item · Opening · In · Out · Adj. · Closing · Value
-function itemTable(R){return `<table><thead><tr><th>Item</th><th>Opening</th><th>In</th><th>Out</th><th>Adj.</th><th>Closing</th><th>Value</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${fmt(r.open)}</td><td>${r.rin?fmt(r.rin):'–'}</td><td>${r.rout+r.rprod?fmt(r.rout+r.rprod):'–'}</td><td>${adjTxt(r)}</td><td>${fmt(r.q)} ${esc(r.unit)}</td><td>${ksh(r.v)}</td></tr>`).join('')}</tbody></table>`}
-function repBody(R,a4){
-  const h=head(R.title,`<div>${SCOPE_L[R.scope]}</div><div>${esc(R.range)}</div>`);
-  if(a4)return h+'<h2>TOTALS BY CATEGORY</h2>'+catTable(R)+'<h2>ITEMS</h2>'+itemTable(R)+tail(1.2);
-  return h+'<h2>TOTALS BY CATEGORY</h2>'+R.cats.map(c=>`<div class="it"><b>${esc(c.c)} · ${c.n} item${c.n!==1?'s':''} · ${fmt(c.q)}</b><div class="row"><span>Value</span><span>${money(c.v)}</span></div><div class="row"><span>Received</span><span>${money(c.vin)}</span></div><div class="row"><span>Issued</span><span>${money(c.vout)}</span></div><div class="row"><span>Production</span><span>${money(c.vprod)}</span></div></div>`).join('')
-   +`<div class="it"><b>TOTAL · ${R.n} item${R.n!==1?'s':''} · ${fmt(R.T.q)}</b><div class="row"><span>Value</span><span>${money(R.T.v)}</span></div><div class="row"><span>Received</span><span>${money(R.T.vin)}</span></div><div class="row"><span>Issued</span><span>${money(R.T.vout)}</span></div><div class="row"><span>Production</span><span>${money(R.T.vprod)}</span></div></div>`
-   +'<hr><h2>ITEMS</h2>'+R.rows.map(r=>`<div class="it"><b>${esc(r.name)}</b><div class="row"><span>Open ${fmt(r.open)} +${fmt(r.rin)} -${fmt(r.rout+r.rprod)}${r.radj?' '+adjTxt(r)+' adj':''}</span><span>${fmt(r.q)} ${esc(r.unit)}</span></div></div>`).join('')+tail(1.2)}
-function reportCsv(R){const rows=[['Report',R.title.toLowerCase(),R.range,SCOPE_L[R.scope]],[],['Category','Items','Qty','Value (KSH)','Received (KSH)','Issued (KSH)','Production (KSH)']];
+const adjTxt=n=>n?(n>0?'+':'')+fmt(n):'–';
+const dash=n=>n?fmt(n):'–';
+// modes: full (screen / A4), p80 (80 mm POS), p58 (58 mm POS)
+const printMode=()=>{const p=paper();return p==='a4'?'full':'p'+p};
+const trow=(cells,cls)=>`<tr${cls?` class="${cls}"`:''}>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+// Totals by category: Category · Items · Qty · Value · Received · Issued · Production
+function catTable(R,m){const f=m==='p58',v=x=>f?money(x):ksh(x);
+  const hd=['Category','Items','Qty',f?'Value (KSH)':'Value'].concat(f?[]:['Received','Issued','Production']);
+  const cell=(n,i,q,val,a,b,c)=>[n,i,fmt(q),v(val)].concat(f?[]:[ksh(a),ksh(b),ksh(c)]);
+  let h=`<table class="g ${m}"><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`
+   +R.cats.map(c=>trow(cell(esc(c.c),c.n,c.q,c.v,c.vin,c.vout,c.vprod))).join('')
+   +trow(cell('Total',R.n,R.T.q,R.T.v,R.T.vin,R.T.vout,R.T.vprod),'tr')+'</tbody></table>';
+  if(f)h+=`<table class="g p58"><thead><tr><th>Category</th><th>Received</th><th>Issued</th><th>Prod.</th></tr></thead><tbody>`
+   +R.cats.map(c=>trow([esc(c.c),fmt(Math.round(c.vin)),fmt(Math.round(c.vout)),fmt(Math.round(c.vprod))])).join('')
+   +trow(['Total',fmt(Math.round(R.T.vin)),fmt(Math.round(R.T.vout)),fmt(Math.round(R.T.vprod))],'tr')+'</tbody></table>';
+  return h}
+// Products by category: one table per category, product names listed, subtotal at the bottom
+const COLS={full:['Product','Opening','In','Out','Adj.','Closing','Value'],p80:['Product','In','Out','Closing','Value (KSH)'],p58:['Product','Closing','Value (KSH)']};
+function prodCells(m,o){const n=esc(o.name),cl=fmt(o.q)+(o.unit?' '+esc(o.unit):'');
+  if(m==='p58')return[n,cl,money(o.v)];
+  if(m==='p80')return[n,dash(o.rin),dash(o.out),cl,money(o.v)];
+  return[n,fmt(o.open),dash(o.rin),dash(o.out),adjTxt(o.radj),cl,ksh(o.v)]}
+function groupTables(R,m){const cols=COLS[m];
+  return R.cats.map(c=>`<table class="g ${m}"><thead><tr class="ch"><th colspan="${cols.length}">${esc(c.c)} · ${c.n} product${c.n!==1?'s':''}</th></tr><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`
+    +c.rows.map(r=>trow(prodCells(m,r))).join('')
+    +trow(prodCells(m,{name:'Subtotal',open:c.open,rin:c.rin,out:c.out,radj:c.radj,q:c.q,unit:'',v:c.v}),'tr')+'</tbody></table>').join('')}
+function repBody(R,m){
+  return head(R.title,`<div>${SCOPE_L[R.scope]}</div><div>${esc(R.range)}</div>`)
+   +'<h2>TOTALS BY CATEGORY</h2>'+catTable(R,m)
+   +'<h2>PRODUCTS BY CATEGORY</h2>'+groupTables(R,m)+tail(1.2)}
+function reportCsv(R){const rows=[['Report',R.title.toLowerCase(),R.range,SCOPE_L[R.scope]],[],['TOTALS BY CATEGORY'],['Category','Items','Qty','Value (KSH)','Received (KSH)','Issued (KSH)','Production (KSH)']];
   R.cats.forEach(c=>rows.push([c.c,c.n,r6(c.q),r2(c.v),r2(c.vin),r2(c.vout),r2(c.vprod)]));
-  rows.push(['Total',R.n,r6(R.T.q),r2(R.T.v),r2(R.T.vin),r2(R.T.vout),r2(R.T.vprod)],[],['Item','Unit','Opening','In','Out','Adjustments','Closing','Value (KSH)']);
-  R.rows.forEach(r=>rows.push([r.name,r.unit,r.open,r.rin,r6(r.rout+r.rprod),r.radj,r.q,r2(r.v)]));
+  rows.push(['Total',R.n,r6(R.T.q),r2(R.T.v),r2(R.T.vin),r2(R.T.vout),r2(R.T.vprod)],[],['PRODUCTS BY CATEGORY'],['Category','Product','Unit','Opening','In','Out','Adjustments','Closing','Value (KSH)']);
+  R.cats.forEach(c=>{c.rows.forEach(r=>rows.push([c.c,r.name,r.unit,r.open,r.rin,r.out,r.radj,r.q,r2(r.v)]));
+    rows.push([c.c,'Subtotal','',r6(c.open),r6(c.rin),r6(c.out),r6(c.radj),r6(c.q),r2(c.v)])});
   downloadCsv('maricopa-report-'+today()+'.csv',rows)}
 function openReport(){
   if(!inv.length)return toast('Nothing to report: inventory is empty.','warning');let R=null;
@@ -729,11 +754,13 @@ function openReport(){
    '<select class="sel" id="pp" aria-label="Paper size" style="margin-right:auto"><option value="58">58 mm POS</option><option value="80">80 mm POS</option><option value="a4">A4 / Letter</option></select><button class="btn out" id="mc">Done</button><button class="btn out" id="rCsv"><i class="fas fa-file-csv"></i> Export CSV</button><button class="btn pri" id="rPr"><i class="fas fa-print"></i> Print report</button>','wide');
   $('rS').value=tab;$('pp').value=paper();
   const draw=()=>{R=buildReport($('rP').value,+$('rW').value,$('rS').value);
-    $('rOut').innerHTML=`<p class="hint" style="margin-bottom:10px">${esc(R.range)} · ${R.n} item${R.n!==1?'s':''}</p>
-    <div class="sh">Totals by category</div><div class="rtb rep">${catTable(R)}</div>
-    <div class="sh">Items</div><div class="rtb rep">${itemTable(R)}</div>`};
+    $('rOut').innerHTML=R.n?`<p class="hint" style="margin-bottom:10px">${esc(R.range)} · ${R.n} product${R.n!==1?'s':''}</p>
+    <div class="sh">Totals by category</div><div class="rtb rep">${catTable(R,'full')}</div>
+    <div class="sh">Products by category</div><div class="rtb rep">${groupTables(R,'full')}</div>`:'<p class="hint">No products in this section yet.</p>'};
   M.h.change=e=>{if(e.target.id==='pp')lsSet(K.paper,e.target.value);else draw()};
-  M.h.click=e=>{closeOn(e);if(!R)return;if(e.target.closest('#rPr'))printDoc(repBody(R,paper()==='a4'),'Inventory report');if(e.target.closest('#rCsv'))reportCsv(R)};draw()}
+  M.h.click=e=>{closeOn(e);if(!R)return;
+    if(e.target.closest('#rPr')){if(!R.n)return toast('Nothing to print for this selection.','warning');printDoc(repBody(R,printMode()),'Inventory report')}
+    if(e.target.closest('#rCsv')){if(!R.n)return toast('Nothing to export for this selection.','warning');reportCsv(R)}};draw()}
 
 /* ================= CSV export of stock ================= */
 function exportItems(){if(!inv.length)return toast('Nothing to export: inventory is empty.','warning');
