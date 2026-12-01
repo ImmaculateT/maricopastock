@@ -129,18 +129,18 @@ body{flex-direction:column}.main{padding:16px 14px calc(96px + env(safe-area-ins
 .grid,.nums,.menu{grid-template-columns:1fr}.top{flex-direction:column;align-items:stretch}.top h1{font-size:1.45rem}.search{width:100%}.search input{width:100%;font-size:16px}
 .tab{flex:1;justify-content:center;padding:11px 6px;font-size:.84rem}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:11px;gap:9px}
 .toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar .btn,.toolbar .sel{width:100%;font-size:.84rem;padding:10px 6px}.toolbar .full{grid-column:1/-1}.toolbar .sp{display:none}
-.card{background:transparent;border:0;box-shadow:none;overflow:visible}.tw{overflow:visible}.card>.tw>table{min-width:0;display:block}.card>.tw>table thead{display:none}.card>.tw>table tbody{display:grid;gap:10px}
-.card>.tw>table tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"i i s" "q p k" "a a a";gap:12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px}
-.card>.tw>table tbody tr td{display:block;padding:0;border:0;min-width:0}.card>.tw>table tbody tr:hover{background:var(--sf)}
+.card{background:transparent;border:0;box-shadow:none;overflow:visible}.tw{overflow:visible}table{min-width:0;display:block}thead{display:none}tbody{display:grid;gap:10px}
+tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:"i i s" "q p k" "a a a";gap:12px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px}
+tbody tr td{display:block;padding:0;border:0;min-width:0}tbody tr:hover{background:var(--sf)}
 .c-i{grid-area:i}.c-s{grid-area:s;text-align:right}.c-q{grid-area:q}.c-p{grid-area:p}.c-k{grid-area:k}.c-c{display:none}.c-a{grid-area:a;border-top:1px solid var(--ln)!important;padding-top:12px!important}
 td[data-l]::before{content:attr(data-l);display:block;font-size:.66rem;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:3px}
 .mo{display:inline}.meter{width:100%}.acts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}.ib{height:44px;font-size:.84rem;font-weight:600}.ib .l{display:inline}
-.card>.tw>table tbody tr.sk{display:block;height:120px}.card>.tw>table tbody tr.sk td{display:none}.empty{background:var(--sf);border-radius:20px}.tf{flex-direction:column;border:0}
+tbody tr.sk{display:block;height:120px}tbody tr.sk td{display:none}.empty{background:var(--sf);border-radius:20px}.tf{flex-direction:column;border:0}
 .ov{align-items:flex-end;padding:0}.panel,.panel.wide,.panel.sm,.panel.rcp{max-width:none;border-radius:24px 24px 0 0;transform:translateY(100%)}.ov.open .panel{transform:none}
 .ph{padding:18px 18px 12px}.pb{padding:14px 18px 6px}.pf{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}.pf .btn{flex:1 1 40%;min-height:48px}
 input,select,textarea{font-size:16px!important}.toast{left:14px;right:14px;max-width:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.sidebar,.main,.toast,.ov{display:none}}
+@media print{.sidebar,.main,.toast{display:none}}
 </style>
 </head>
 <body>
@@ -194,7 +194,7 @@ input,select,textarea{font-size:16px!important}.toast{left:14px;right:14px;max-w
   <div class="toolbar">
     <select class="sel" id="fCat" aria-label="Category"><option value="">All categories</option></select>
     <select class="sel" id="fSt" aria-label="Status"><option value="">All statuses</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
-    <select class="sel" id="fSort" aria-label="Sort"><option value="name:asc">Name A–Z</option><option value="name:desc">Name Z–A</option><option value="quantity:asc">Quantity: low to high</option><option value="quantity:desc">Quantity: high to low</option><option value="price:asc">Price: low to high</option><option value="price:desc">Price: high to low</option><option value="status:asc">Needs restock first</option><option value="sku:asc">SKU A–Z</option><option value="sku:desc">SKU Z–A</option><option value="category:asc">Category A–Z</option><option value="category:desc">Category Z–A</option></select>
+    <select class="sel" id="fSort" aria-label="Sort"><option value="name:asc">Name A–Z</option><option value="name:desc">Name Z–A</option><option value="quantity:asc">Quantity: low to high</option><option value="quantity:desc">Quantity: high to low</option><option value="price:asc">Price: low to high</option><option value="price:desc">Price: high to low</option><option value="status:asc">Needs restock first</option></select>
     <select class="sel" id="fSize" aria-label="Rows per page"><option value="8">8 per page</option><option value="15">15 per page</option><option value="30">30 per page</option><option value="50">50 per page</option></select>
   </div>
 
@@ -223,7 +223,7 @@ const CATS=['Ready-mix','Precast','Cement','Chemicals','Aggregates','Steel','Oth
 const ICONS={'Ready-mix':'fa-truck-moving','Precast':'fa-cubes','Cement':'fa-truck-ramp-box','Chemicals':'fa-water','Aggregates':'fa-mountain','Steel':'fa-bars'};
 // Sensible low-stock level per unit (10 bags and 10 m³ are very different things)
 const UNIT_THR={'bags':20,'tons':5,'m³':10,'m²':20,'m':20,'kg':100,'litres':50,'pcs':20,'pallets':3,'bundles':10,'lengths':20,'loads':2,'trips':2,'buckets':10,'drums':5,'boxes':10};
-const K={kind:'mrc.kinds',paper:'mrc.paper',rpaper:'mrc.reportPaper',tab:'mrc.tab',mode:'mrc.receiptMode',draft:'mrc.inventoryDraft',token:'mrc.token',who:'mrc.operator',size:'mrc.pageSize'};
+const K={kind:'mrc.kinds',paper:'mrc.paper',tab:'mrc.tab',mode:'mrc.receiptMode',draft:'mrc.inventoryDraft',token:'mrc.token',who:'mrc.operator',size:'mrc.pageSize'};
 const DAY=864e5,SIZES=[8,15,30,50],RETRIES=10;
 
 /* ================= Helpers ================= */
@@ -238,8 +238,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(_){}};
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const pad2=n=>String(n).padStart(2,'0');
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};   // local date, not UTC
+const today=()=>new Date().toISOString().slice(0,10);
 const dstr=t=>new Date(t).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
 const dtm=t=>new Date(t).toLocaleDateString('en-KE',{day:'2-digit',month:'short'})+' '+new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
 let tt;
@@ -335,7 +334,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Tab'&&open){const f=[...$('mP').querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([readonly]),select:not([disabled]),textarea:not([disabled])')].filter(n=>n.offsetParent!==null);
     if(!f.length)return;const a=f[0],z=f[f.length-1],cur=document.activeElement;
     if(e.shiftKey&&(cur===a||cur===$('mP'))){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}}
-  if(e.key==='/'&&!open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+  if(e.key==='/'&&!open&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
 const CANCEL='<button class="btn out" id="mc">Cancel</button>';
 const closeOn=e=>{if(e.target.closest('#mc'))M.hide()};
 function ask(title,text,yes){return new Promise(res=>{
@@ -386,7 +385,7 @@ function stats(){const cur=invTab();let u=0,i=0,l=0,o=0,v=0;
   $('bOut').innerHTML=tab==='fin'?'<i class="fas fa-basket-shopping"></i> Issue to customer':'<i class="fas fa-basket-shopping"></i> Issue raw material';
   const need=cur.filter(x=>status(x)!=='in'),out=need.filter(x=>status(x)==='out').length;$('low').classList.toggle('show',need.length>0);
   if(need.length)$('lowm').textContent=(tab==='fin'?'Needs production: ':'Restock from quarry: ')+out+' out of stock, '+(need.length-out)+' running low ('+need.slice(0,3).map(x=>x.name).join(', ')+(need.length>3?' +'+(need.length-3)+' more':'')+')';
-  const cs=[...new Set(cur.map(x=>x.category).concat(CATS))].filter(Boolean);$('fCat').innerHTML='<option value="">All categories</option>'+cs.map(c=>`<option${F.cat===c?' selected':''}>${esc(c)}</option>`).join('')}
+  const cs=[...new Set(cur.map(x=>x.category).concat(CATS))];$('fCat').innerHTML='<option value="">All categories</option>'+cs.map(c=>`<option${F.cat===c?' selected':''}>${esc(c)}</option>`).join('')}
 
 // Older items may have no "kind" on the server; save it there once so every device agrees
 async function migrateKinds(){const bad=inv.filter(i=>i.kind!=='raw'&&i.kind!=='fin');if(!bad.length)return;const local=jget(K.kind,{});
@@ -402,7 +401,6 @@ async function load(spin,mode){
       fail(e,'Loading inventory');if(!loaded)inv=[];break}}
   loading=false;render();if(online)await loadMoves()}
 function showItem(id){F.q='';F.cat='';F.st='';$('q').value='';$('fSt').value='';sortKey='name';sortDir='asc';
-  const it=inv.find(i=>i.id===id);if(it&&kindOf(it)!==tab){tab=kindOf(it);lsSet(K.tab,tab)}
   const p=sorted(filtered()).findIndex(i=>i.id===id);page=p>=0?Math.floor(p/pageSize)+1:1;flashId=id;render()}
 function setTab(t){tab=t==='fin'?'fin':'raw';lsSet(K.tab,tab);F.cat='';F.st='';$('fSt').value='';page=1;render()}
 
@@ -413,19 +411,16 @@ function qrSvg(k){try{const q=window.qrcode(0,'M');q.addData(SITE);q.make();cons
   const mm=(t*k).toFixed(1)+'mm';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${mm}" height="${mm}" shape-rendering="crispEdges" style="display:block;margin:0 auto"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}"/></svg>`}catch(_){return ''}}
 const head=(title,extra)=>`<h1>${esc(BIZ.n)}</h1><div class="c">${esc(BIZ.t)}</div><hr><h2>${title}</h2>${extra||''}<hr>`;
 const tail=k=>`<hr>${qrSvg(k)}<div class="cap">Scan to open ${esc(BIZ.n)} online</div><div class="thx">Karibu tena</div>`;
-// Generic print: renders a full HTML document in a hidden frame and prints it
-function printHtml(html){
-  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:600px;border:0';
-  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Printing was blocked. Allow pop-ups and try again.','error',5000)}setTimeout(()=>f.remove(),120000)},400);
-  f.srcdoc=html;document.body.appendChild(f)}
-// Receipts: narrow POS paper or A4
 function printDoc(body,title){
   const p=paper(),t=p!=='a4',fs=p==='58'?'11pt':p==='80'?'12pt':'10pt';
   const css=`@page{size:${t?p+'mm auto':'A4'};margin:${t?'0':'12mm'}}*{box-sizing:border-box;margin:0;padding:0}body{font:600 ${fs}/1.35 Arial,sans-serif;padding:${t?'3mm 4mm 12mm':'0'};color:#000}
 h1{font-size:1.6em;text-align:center;font-weight:800}h2{font-size:1.1em;text-align:center;margin:1mm 0}.c{text-align:center}.cap{text-align:center;font-size:.78em;font-weight:500}.thx{font-size:1.4em;font-weight:800;text-align:center;margin-top:3mm}
 hr{border:0;border-top:.4mm dashed #000;margin:2.5mm 0}.row{display:flex;justify-content:space-between;gap:3mm}.it{padding:1.5mm 0;border-bottom:.2mm dotted #000;break-inside:avoid}.it b{display:block}.tot{font-size:1.25em;font-weight:800}
 .sig{display:flex;gap:6mm;margin-top:10mm}.sig span{flex:1;border-top:.3mm solid #000;padding-top:1mm;text-align:center;font-size:.8em}`;
-  printHtml(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${t?body:'<div style="max-width:140mm;margin:auto">'+body+'</div>'}</body></html>`)}
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${t?body:'<div style="max-width:140mm;margin:auto">'+body+'</div>'}</body></html>`;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:600px;border:0';
+  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('Printing was blocked. Allow pop-ups and try again.','error',5000)}setTimeout(()=>f.remove(),120000)},400);
+  f.srcdoc=html;document.body.appendChild(f)}
 // Receipts are built from the server's movement, so the number is the same on every device
 function rcFromMovement(m){const d=new Date(m.createdAt);
   const lines=(m.lines||[]).map(l=>{const qty=num(l.quantity),price=num(l.unitPrice!=null?l.unitPrice:l.priceBefore);return{name:l.name,sku:l.sku||'',unit:l.unit||'',qty,price,total:r2(qty*price)}});
@@ -462,7 +457,7 @@ function guessCat(n){n=String(n||'').toLowerCase();
 function genSku(){for(let t=0;t<30;t++){const s='MRC-'+Math.floor(1000+Math.random()*9000);if(!findSku(s))return s}return'MRC-'+Date.now().toString().slice(-7)}
 async function createFromLine(l,supplier){for(let t=0;t<4;t++){try{
   const it=await Data.create({name:l.name.trim(),sku:genSku(),category:l.cat||'Other',quantity:0,unit:l.unit||'units',price:num(l.price),threshold:thrForUnit(l.unit),supplier:supplier||'',notes:'Created from a stock entry',kind:tab});
-  merge(it);return it}catch(e){if(e.status!==409||t===3)throw e}}}
+  inv.push(it);return it}catch(e){if(e.status!==409||t===3)throw e}}}
 
 function openLines(mode,preset,meta){
   if(!online)return toast('Server is offline. Try again once it is connected.','warning');
@@ -569,7 +564,7 @@ function openForm(item,draft,scanned){
       if(wasEdit){merge(await Data.update(editId,payload));
         if(newQty!==r6(origQty)){const r=await Data.count({note:'Edited in item form',counts:[{id:editId,counted:newQty}]});(r&&r.items||[]).forEach(merge)}   // the server compares with the live quantity
         toast('Item updated.')}
-      else{const c=await Data.create({...payload,quantity:newQty});id=(c&&c.id)||'temp_'+Date.now();merge({...payload,quantity:newQty,...(c||{}),id,kind});toast('Item added to inventory.')}
+      else{const c=await Data.create({...payload,quantity:newQty});id=(c&&c.id)||'temp_'+Date.now();inv.push({...payload,quantity:newQty,...(c||{}),id,kind});toast('Item added to inventory.')}
       loadMoves();setOnline(true);M.hide();showItem(id)}
     catch(err){console.error(err);fail(err,'Saving item');b.disabled=false;b.innerHTML='<i class="fas fa-check"></i> '+(wasEdit?'Update item':'Save item')}}}
 
@@ -622,8 +617,7 @@ function openProduce(){
     const q=r6(num($('pQty').value)),p=P(),note=$('pNote').value.trim();if(q<=0)return toast('Enter the quantity produced.','error');
     const use=L.filter(l=>num(l.per)>0).map(l=>({l,r:inv.find(x=>x.id===l.id),used:l.act!==''&&l.act!=null&&num(l.act)>0?num(l.act):r6(q*num(l.per))}));
     if(!use.length)return toast('Add the materials used in the recipe.','error');
-    const need={};use.forEach(u=>need[u.l.id]=r6((need[u.l.id]||0)+u.used));
-    const sh=Object.keys(need).find(id=>need[id]>num((inv.find(x=>x.id===id)||{}).quantity));if(sh)return toast('Not enough '+inv.find(x=>x.id===sh).name+' in stock.','error',4500);
+    const sh=use.find(u=>u.r&&u.used>num(u.r.quantity));if(sh)return toast('Not enough '+sh.r.name+' in stock.','error',4500);
     const btn=$('pGo');btn.disabled=true;
     try{const res=await Data.produce({productId:p.id,quantity:q,note,saveRecipe:true,
         materials:use.map(u=>({id:u.l.id,per:num(u.l.per),used:u.l.act!==''&&u.l.act!=null&&num(u.l.act)>0?num(u.l.act):undefined}))});
@@ -643,7 +637,6 @@ function openCount(){
    '<span class="hint" id="ctS" style="margin-right:auto" aria-live="polite"></span>'+CANCEL+'<button class="btn pri" id="ctA"><i class="fas fa-check"></i> Apply counts</button>');
   let armed=false,armT;
   const disarm=()=>{armed=false;clearTimeout(armT);const b=$('ctA');if(b){b.className='btn pri';b.innerHTML='<i class="fas fa-check"></i> Apply counts'}};
-  M.onhide=()=>clearTimeout(armT);
   const counts=()=>[...$('mB').querySelectorAll('.rl')].map(w=>{const v=w.querySelector('[data-ct]').value;return v===''?null:{id:w.dataset.id,counted:r6(num(v)),d:r6(num(v)-num(w.dataset.exp))}}).filter(Boolean);
   M.h.input=e=>{const w=e.target.closest('.rl');if(!w)return;disarm();const v=e.target.value,df=w.querySelector('[data-df]');
     if(v===''){df.value='–';df.style.color=''}else{const d=r6(num(v)-num(w.dataset.exp));df.value=(d>0?'+':'')+fmt(d);df.style.color=d<0?'var(--dg)':d>0?'var(--ok)':''}
@@ -683,9 +676,9 @@ function periodRange(per,back){const n=new Date(),y=n.getFullYear(),m=n.getMonth
   if(per==='week'){s=new Date(y,m,d-((n.getDay()+6)%7)-7*back);e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+7)}
   else if(per==='fortnight'){s=new Date(y,m,d-13-14*back);e=new Date(y,m,d+1-14*back)}else{s=new Date(y,m-back,1);e=new Date(y,m-back+1,1)}
   return[s.getTime(),e.getTime()]}
-function buildReport(per,back,scope,hideEmpty){const[s,e]=periodRange(per,back),byItem=new Map();
+function buildReport(per,back,scope){const[s,e]=periodRange(per,back),byItem=new Map();
   events.forEach(x=>{if(!byItem.has(x.id))byItem.set(x.id,[]);byItem.get(x.id).push(x)});
-  let rows=inv.filter(i=>scope==='all'||kindOf(i)===scope).sort(byName).map(i=>{let rin=0,rout=0,rprod=0,radj=0,vin=0,vout=0,vprod=0,later=0;
+  const rows=inv.filter(i=>scope==='all'||kindOf(i)===scope).sort(byName).map(i=>{let rin=0,rout=0,rprod=0,radj=0,vin=0,vout=0,vprod=0,later=0;
     (byItem.get(i.id)||[]).forEach(x=>{if(x.t>=e){later+=x.d;return}if(x.t<s)return;
       const v=NONVAL.has(x.kind)?0:x.q*x.price;
       if(x.kind==='purchase'||x.kind==='produced'){rin+=x.q;vin+=v}
@@ -694,39 +687,15 @@ function buildReport(per,back,scope,hideEmpty){const[s,e]=periodRange(per,back),
       else radj+=x.d});
     const q=r6(num(i.quantity)-later);
     return{name:i.name||'',sku:i.sku||'',cat:i.category||'Other',unit:i.unit||'',open:r6(q-rin+rout+rprod-radj),rin:r6(rin),rout:r6(rout),rprod:r6(rprod),radj:r6(radj),vin,vout,vprod,q,v:q*unitValue(i),s:status(i)}});
-  if(hideEmpty)rows=rows.filter(r=>r.q!==0||r.open!==0||r.rin!==0||r.rout!==0||r.rprod!==0||r.radj!==0);
   const by={};rows.forEach(r=>{const b=by[r.cat]||(by[r.cat]={n:0,q:0,v:0,vin:0,vout:0,vprod:0});b.n++;b.q+=r.q;b.v+=r.v;b.vin+=r.vin;b.vout+=r.vout;b.vprod+=r.vprod});
   const T=rows.reduce((a,r)=>({v:a.v+r.v,vin:a.vin+r.vin,vout:a.vout+r.vout,vprod:a.vprod+r.vprod,l:a.l+(r.s==='low'?1:0),o:a.o+(r.s==='out'?1:0)}),{v:0,vin:0,vout:0,vprod:0,l:0,o:0});
   return{title:{week:'WEEKLY',fortnight:'FORTNIGHTLY',month:'MONTHLY'}[per]+' REPORT',scope,range:dstr(s)+' – '+dstr(e-1),rows,cats:Object.keys(by).sort().map(c=>({c,...by[c]})),T,n:rows.length}}
 const SCOPE_L={raw:'Raw materials',fin:'Finished products',all:'All stock'};
-const RPAPER_L={land:'A4 landscape (fewest pages)',port:'A4 portrait',pos:'80 mm POS (compact)'};
-const rpaper=()=>{const p=ls(K.rpaper)||'land';return RPAPER_L[p]?p:'land'};
-const sShort=s=>s==='out'?'Out':s==='low'?'Low':'OK';
-// Compact, table-style printable report: small type, ruled cells, repeating header, no QR code, so it uses as few sheets as possible
-function repHtml(R){
-  const p=rpaper(),pos=p==='pos',land=p==='land',T=R.T,fs=pos?'7pt':land?'8pt':'7.5pt';
-  const css=`@page{size:${pos?'80mm auto':land?'A4 landscape':'A4 portrait'};margin:${pos?'0':'7mm'}}
-*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:${fs}/1.2 Arial,Helvetica,sans-serif;color:#000;padding:${pos?'2mm 2mm 8mm':'0'}}
-.hd{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;border-bottom:.5mm solid #000;padding-bottom:1mm;margin-bottom:1.5mm}
-.hd b{font-size:${pos?'9pt':'11pt'}}.hd span{font-size:${pos?'6.5pt':'8pt'}}
-table{width:100%;border-collapse:collapse;margin-bottom:2mm}
-th,td{border:.2mm solid #000;padding:.5mm 1.2mm;text-align:left;vertical-align:middle}
-th{background:#e4e4e4;font-weight:700;white-space:nowrap}
-.n{text-align:right;white-space:nowrap}.mu{color:#444;font-size:.85em}
-thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid;page-break-inside:avoid}
-.k td{text-align:center;font-weight:700;font-size:1.15em}.k th{text-align:center;font-size:.85em}
-.tt td{font-weight:700;background:#f0f0f0}.cap{font-weight:700;margin:1mm 0 .6mm;font-size:1.05em}
-.ft{font-size:.85em;color:#333;margin-top:1mm}`;
-  const kpi=`<table class="k"><thead><tr><th>Items</th><th>Stock value</th><th>Received / produced</th><th>Issued / sold</th><th>Used in production</th><th>Low</th><th>Out</th></tr></thead><tbody><tr><td>${fmt(R.n)}</td><td>${money(T.v)}</td><td>${money(T.vin)}</td><td>${money(T.vout)}</td><td>${money(T.vprod)}</td><td>${fmt(T.l)}</td><td>${fmt(T.o)}</td></tr></tbody></table>`;
-  const cats=`<div class="cap">By category (KSH)</div><table><thead><tr><th>Category</th><th class="n">Items</th><th class="n">Value</th>${pos?'':'<th class="n">Received</th><th class="n">Issued</th><th class="n">Production</th>'}</tr></thead><tbody>${R.cats.map(c=>`<tr><td>${esc(c.c)}</td><td class="n">${c.n}</td><td class="n">${money(c.v)}</td>${pos?'':`<td class="n">${money(c.vin)}</td><td class="n">${money(c.vout)}</td><td class="n">${money(c.vprod)}</td>`}</tr>`).join('')}</tbody></table>`;
-  const adj=r=>r.radj?(r.radj>0?'+':'')+fmt(r.radj):'–';
-  const items=pos
-    ?`<div class="cap">Items</div><table><thead><tr><th>Item</th><th class="n">Closing</th><th class="n">Value</th><th>St.</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${fmt(r.q)} ${esc(r.unit)}</td><td class="n">${money(r.v)}</td><td>${sShort(r.s)}</td></tr>`).join('')}</tbody><tfoot><tr class="tt"><td colspan="2">TOTAL</td><td class="n">${money(T.v)}</td><td></td></tr></tfoot></table>`
-    :`<div class="cap">Items (quantities in item units, value in KSH)</div><table><thead><tr><th>Item</th><th>Category</th><th class="n">Opening</th><th class="n">In</th><th class="n">Issued</th><th class="n">Prod.</th><th class="n">Adj.</th><th class="n">Closing</th><th class="n">Value</th><th>Status</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.name)} <span class="mu">${esc(r.sku)}</span></td><td>${esc(r.cat)}</td><td class="n">${fmt(r.open)}</td><td class="n">${r.rin?'+'+fmt(r.rin):'–'}</td><td class="n">${r.rout?'-'+fmt(r.rout):'–'}</td><td class="n">${r.rprod?'-'+fmt(r.rprod):'–'}</td><td class="n">${adj(r)}</td><td class="n"><b>${fmt(r.q)}</b> ${esc(r.unit)}</td><td class="n">${money(r.v)}</td><td>${sShort(r.s)}</td></tr>`).join('')}</tbody><tfoot><tr class="tt"><td colspan="8">TOTAL STOCK VALUE</td><td class="n">${money(T.v)}</td><td></td></tr></tfoot></table>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(BIZ.n+' '+R.title)}</title><style>${css}</style></head><body>
-<div class="hd"><b>${esc(BIZ.n)} · ${esc(R.title)}</b><span>${esc(SCOPE_L[R.scope])} · ${esc(R.range)}</span></div>${kpi}${cats}${items}
-<div class="ft">Printed ${esc(dtm(Date.now()))} · ${esc(ls(K.who)||'Staff')}</div></body></html>`}
+function repBody(R){const T=R.T;
+  return head(R.title,`<div>${SCOPE_L[R.scope]}</div><div>${esc(R.range)}</div>`)
+   +[['Items',fmt(R.n)],['Stock value',ksh(T.v)],['Received / produced',ksh(T.vin)],['Issued / sold',ksh(T.vout)],['Used in production',ksh(T.vprod)],['Low stock',fmt(T.l)],['Out of stock',fmt(T.o)]].map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('')
+   +'<hr><h2>BY CATEGORY</h2>'+R.cats.map(c=>`<div class="row"><span>${esc(c.c)} (${c.n})</span><span>${money(c.v)}</span></div>`).join('')+'<hr><h2>ITEMS</h2>'
+   +R.rows.map(r=>`<div class="it"><b>${esc(r.name)}</b><div class="row"><span>Open ${fmt(r.open)} +${fmt(r.rin)} -${fmt(r.rout+r.rprod)}${r.radj?' '+(r.radj>0?'+':'')+fmt(r.radj)+' adj':''}</span><span>${fmt(r.q)} ${esc(r.unit)}</span></div><div class="row"><span>${sLabel(r.s)}</span><span>${money(r.v)}</span></div></div>`).join('')+tail(1.2)}
 function reportCsv(R){const rows=[['Report',R.title.toLowerCase(),R.range,SCOPE_L[R.scope]],[],['Item','SKU','Category','Unit','Opening','In','Issued','Used in production','Adjustments','Closing','Stock value (KSH)','Received value (KSH)','Issued value (KSH)','Production value (KSH)','Status']];
   R.rows.forEach(r=>rows.push([r.name,r.sku,r.cat,r.unit,r.open,r.rin,r.rout,r.rprod,r.radj,r.q,r2(r.v),r2(r.vin),r2(r.vout),r2(r.vprod),sLabel(r.s)]));
   rows.push([],['Totals','','','','','','','','','',r2(R.T.v),r2(R.T.vin),r2(R.T.vout),r2(R.T.vprod)]);
@@ -734,19 +703,18 @@ function reportCsv(R){const rows=[['Report',R.title.toLowerCase(),R.range,SCOPE_
 function openReport(){
   if(!inv.length)return toast('Nothing to report: inventory is empty.','warning');let R=null;
   M.show('<i class="fas fa-chart-pie"></i> Inventory report',
-   `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><select class="sel" id="rP" aria-label="Period"><option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month" selected>Monthly</option></select>
+   `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><select class="sel" id="rP" aria-label="Period"><option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month" selected>Monthly</option></select>
     <select class="sel" id="rW" aria-label="Which period"><option value="0">Current period</option><option value="1">Previous period</option><option value="2">2 periods ago</option><option value="3">3 periods ago</option></select>
     <select class="sel" id="rS" aria-label="Stock type"><option value="raw">Raw materials</option><option value="fin">Finished products</option><option value="all">All stock</option></select></div>
-    <label class="chk" style="margin-top:0"><input type="checkbox" id="rZ"> Hide items with no stock and no movement (saves paper)</label>
     ${movesOk?'':'<p class="hint err" style="margin-bottom:10px">Movement history could not be loaded, so opening and closing figures may be wrong. Reload the page to try again.</p>'}<div id="rOut"></div>`,
-   '<select class="sel" id="pp" aria-label="Report paper" style="margin-right:auto">'+Object.keys(RPAPER_L).map(k=>`<option value="${k}">${RPAPER_L[k]}</option>`).join('')+'</select><button class="btn out" id="mc">Done</button><button class="btn out" id="rCsv"><i class="fas fa-file-csv"></i> Export CSV</button><button class="btn pri" id="rPr"><i class="fas fa-print"></i> Print report</button>','wide');
-  $('rS').value=tab;$('pp').value=rpaper();
-  const draw=()=>{R=buildReport($('rP').value,+$('rW').value,$('rS').value,$('rZ').checked);const T=R.T;
+   '<span class="hint" style="margin-right:auto">History is stored on the server, so every device shows the same figures.</span><select class="sel" id="pp" aria-label="Paper size"><option value="58">58 mm POS</option><option value="80">80 mm POS</option><option value="a4">A4 / Letter</option></select><button class="btn out" id="mc">Done</button><button class="btn out" id="rCsv"><i class="fas fa-file-csv"></i> Export CSV</button><button class="btn pri" id="rPr"><i class="fas fa-print"></i> Print report</button>','wide');
+  $('rS').value=tab;$('pp').value=paper();
+  const draw=()=>{R=buildReport($('rP').value,+$('rW').value,$('rS').value);const T=R.T;
     $('rOut').innerHTML=`<p class="hint" style="margin-bottom:10px">${esc(R.range)} · ${R.n} item${R.n!==1?'s':''}</p><div class="sum"><div><b>${fmt(R.n)}</b><span>Items</span></div><div><b>${ksh(T.v)}</b><span>Stock value</span></div><div><b>${ksh(T.vin)}</b><span>Received / produced</span></div><div><b>${ksh(T.vout)}</b><span>Issued / sold</span></div><div><b>${ksh(T.vprod)}</b><span>Used in production</span></div><div><b>${fmt(T.l)}</b><span>Low stock</span></div><div><b>${fmt(T.o)}</b><span>Out of stock</span></div></div>
     <div class="sh">Totals by category</div><div class="rtb"><table><thead><tr><th>Category</th><th>Items</th><th>Qty</th><th>Value</th><th>Received</th><th>Issued</th><th>Production</th></tr></thead><tbody>${R.cats.map(c=>`<tr><td>${esc(c.c)}</td><td>${c.n}</td><td>${fmt(c.q)}</td><td>${ksh(c.v)}</td><td>${ksh(c.vin)}</td><td>${ksh(c.vout)}</td><td>${ksh(c.vprod)}</td></tr>`).join('')}</tbody></table></div>
     <div class="sh">Item breakdown</div><div class="rtb"><table><thead><tr><th>Item</th><th>Opening</th><th>In</th><th>Issued</th><th>Production</th><th>Adj.</th><th>Closing</th><th>Value</th><th>Status</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.name)}<span class="ps">${esc(r.sku)} · ${esc(r.cat)}</span></td><td>${fmt(r.open)}</td><td>${r.rin?'+'+fmt(r.rin):'–'}</td><td>${r.rout?'-'+fmt(r.rout):'–'}</td><td>${r.rprod?'-'+fmt(r.rprod):'–'}</td><td>${r.radj?(r.radj>0?'+':'')+fmt(r.radj):'–'}</td><td><b>${fmt(r.q)}</b> <span class="u">${esc(r.unit)}</span></td><td>${ksh(r.v)}</td><td><span class="${sCls(r.s)}">${sLabel(r.s)}</span></td></tr>`).join('')}</tbody></table></div>`};
-  M.h.change=e=>{if(e.target.id==='pp')lsSet(K.rpaper,e.target.value);else draw()};
-  M.h.click=e=>{closeOn(e);if(!R)return;if(e.target.closest('#rPr'))printHtml(repHtml(R));if(e.target.closest('#rCsv'))reportCsv(R)};draw()}
+  M.h.change=e=>{if(e.target.id==='pp')lsSet(K.paper,e.target.value);else draw()};
+  M.h.click=e=>{closeOn(e);if(!R)return;if(e.target.closest('#rPr'))printDoc(repBody(R),'Inventory report');if(e.target.closest('#rCsv'))reportCsv(R)};draw()}
 
 /* ================= CSV export of stock ================= */
 function exportItems(){if(!inv.length)return toast('Nothing to export: inventory is empty.','warning');
@@ -803,7 +771,7 @@ function readDraft(){try{const d=JSON.parse(sessionStorage.getItem(K.draft)||'nu
 function handleScanReturn(){
   const p=new URLSearchParams(location.search),raw=p.get('lines');
   if(raw){const meta={customer:(p.get('customer')||'').trim(),reference:(p.get('reference')||'').trim(),scanned:true};history.replaceState(null,'',location.pathname);let lines=[];
-    try{lines=JSON.parse(raw)}catch(_){try{lines=JSON.parse(decodeURIComponent(raw))}catch(__){lines=[]}}
+    try{lines=JSON.parse(decodeURIComponent(raw))}catch(_){try{lines=JSON.parse(raw)}catch(__){lines=[]}}
     if(!Array.isArray(lines)||!lines.length)return toast('No lines were read from the receipt.','warning');
     const m=ls(K.mode)==='out'?'out':'in';
     return openLines(m,lines.map(l=>({id:(l.itemId&&inv.some(i=>i.id===l.itemId))?l.itemId:'',name:l.name,qty:l.qty,price:l.price,unit:l.unit})),meta)}
@@ -812,7 +780,7 @@ function handleScanReturn(){
   if(!text){if(draft)openForm(null,draft);return toast('Nothing was scanned.','warning')}
   if(field==='search'){$('q').value=text;F.q=text;page=1;render();return toast('Searching for “'+text+'”.')}
   if(field==='lookup'){const hit=findSku(text);
-    if(hit){tab=kindOf(hit);lsSet(K.tab,tab);F.q=text;$('q').value=text;page=1;flashId=hit.id;render();toast(hit.name+' found. Use Stock in/out to receive or issue.')}
+    if(hit){tab=kindOf(hit);F.q=text;$('q').value=text;page=1;flashId=hit.id;render();toast(hit.name+' found. Use Stock in/out to receive or issue.')}
     else{openForm(null,null,{sku:text});toast('New SKU “'+text+'”. Fill in the details to add it.','warning',4200)}return}
   if(!(field in FIELD_IDS))return toast('Unknown scan field.','warning');
   const di=draft&&draft.editId?inv.find(i=>i.id===draft.editId):null;openForm(di||null,draft,{[field]:text})}
@@ -825,7 +793,7 @@ $('fCat').onchange=function(){F.cat=this.value;page=1;render()};$('fSt').onchang
 $('fSort').onchange=function(){const[k,d]=this.value.split(':');sortKey=k;sortDir=d;page=1;render()};
 $('fSize').onchange=function(){pageSize=SIZES.includes(+this.value)?+this.value:8;lsSet(K.size,pageSize);page=1;render()};
 document.querySelectorAll('button.stat').forEach(b=>b.onclick=()=>{F.st=F.st===b.dataset.st?'':b.dataset.st;$('fSt').value=F.st;page=1;render()});
-const sortBy=th=>{const k=th.dataset.k;if(sortKey===k)sortDir=sortDir==='asc'?'desc':'asc';else{sortKey=k;sortDir='asc'}page=1;render()};
+const sortBy=th=>{const k=th.dataset.k;if(sortKey===k)sortDir=sortDir==='asc'?'desc':'asc';else{sortKey=k;sortDir='asc'}render()};
 document.querySelectorAll('th.s').forEach(th=>{th.onclick=()=>sortBy(th);th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sortBy(th)}}});
 $('retry').onclick=async function(){this.disabled=true;this.innerHTML='<i class="fas fa-spinner fa-spin"></i> Connecting…';try{await load(true,'manual')}finally{this.disabled=false;this.innerHTML='<i class="fas fa-rotate"></i> Retry'}};
 addEventListener('storage',e=>{const r=document.documentElement;
